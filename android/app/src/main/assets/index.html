@@ -70,7 +70,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ff3dc8;outline-offse
 .legend div{display:flex;align-items:center;gap:8px}
 .legend canvas{width:30px;height:30px;flex:none;background:none}
 .legend span{color:var(--soft)}.legend .lgh{grid-column:1/-1;margin:10px 0 2px;padding-bottom:4px;border-bottom:1px solid #3de8ff55;color:#7ff6ff;font-size:14px;font-weight:400;text-transform:uppercase;letter-spacing:.08em}.legend .lgh:first-child{margin-top:0}
-.setup{display:none}.setup.open{display:flex;flex-direction:column;gap:10px;align-items:center;position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#1b1b44,#0e0e22);border:2px solid #3de8ff88;border-radius:18px;padding:14px;box-shadow:0 0 30px #3de8ff55,0 10px 40px #000a}.setup h2{margin:0;color:#7ff6ff;text-shadow:0 0 8px #3de8ff}.setup .x{align-self:flex-end;margin-bottom:-36px;padding:4px 12px}.setup .skname{align-self:flex-start}.play{font-size:20px;padding:13px 40px 9px;margin-top:6px}.newBtn{font-size:20px;padding:13px 32px 9px}.top10{display:none}.top10.open{display:block;position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,96vw);max-height:88vh;overflow:auto;background:var(--shell);border:2px solid var(--edge);border-radius:18px;padding:14px;box-shadow:0 10px 40px #0008}.top10 .x{float:right;padding:4px 12px}
+.setup{display:none}.setup.open{display:flex;flex-direction:column;gap:10px;align-items:center;position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#1b1b44,#0e0e22);border:2px solid #3de8ff88;border-radius:18px;padding:14px;box-shadow:0 0 30px #3de8ff55,0 10px 40px #000a}.setup h2{margin:0;color:#7ff6ff;text-shadow:0 0 8px #3de8ff}.setup .x{align-self:flex-end;margin-bottom:-36px;padding:4px 12px}.setup .skname{align-self:flex-start}.play{font-size:20px;padding:13px 40px 9px;margin-top:6px}.newBtn{font-size:20px;padding:13px 32px 9px}.replayBtn{font-size:20px;padding:13px 32px 9px}.btns .newBtn:not(.main){font-size:14px;padding:8px 14px}.top10{display:none}.top10.open{display:block;position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,96vw);max-height:88vh;overflow:auto;background:var(--shell);border:2px solid var(--edge);border-radius:18px;padding:14px;box-shadow:0 10px 40px #0008}.top10 .x{float:right;padding:4px 12px}
 h2{font-size:18px;margin:0 0 6px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{color:var(--soft);text-align:left;font-size:13px;padding:4px 6px;border-bottom:1px solid var(--edge)}
@@ -644,6 +644,7 @@ function freeSpot(s,minDist){
 function placeFood(one){
   while(food.length<Math.max(4,Math.round(11*(AR.x1-AR.x0)*(AR.y1-AR.y0)/510))){ const p=freeSpot(1,0); if(!p) return; food.push({x:p.x,y:p.y,k:pick(goodPool())}); if(one) return; }
 }
+function bigItem(fn,x,y,C,bad){ ctx.save(); ctx.translate(x,y); ctx.scale(1.35,1.35); ctx.translate(-x,-y); ctx.shadowColor=bad?'rgba(255,45,45,.95)':'rgba(255,255,255,.9)'; ctx.shadowBlur=C*.16; fn(x,y,C); ctx.restore(); }
 function showMsg(html){ $('msg').hidden=false; $('msg').style.alignItems=''; $('msgBox').innerHTML=html; }
 function quietPause(){ if(state==='play'){ state='pause'; stop(); draw(); } }
 function stop(){ clearInterval(timer); timer=null; }
@@ -906,13 +907,13 @@ function draw(dead){
   if(wrap>0&&(B.light||!(wrap<10&&tick%2))){ const lw=Math.max(4,C*.14); ctx.strokeStyle=B.light?(tick%2?'#ff2d6f':'#7a3cff'):'#ffffff'; ctx.lineWidth=lw; ctx.strokeRect(AR.x0*C+lw/2,AR.y0*C+lw/2,(AR.x1-AR.x0)*C-lw,(AR.y1-AR.y0)*C-lw); }
   tunnels.forEach((t,i)=>drawTunnel(t.x*C+C/2,t.y*C+C/2,C,i>>1));
   rocks.forEach(r=>{ if(r.ttl!=null&&blink(r.ttl)) return; r.w?drawWater(r.x*C,r.y*C,C,r.ttl!=null):drawRock(r.x*C+C/2,r.y*C+C/2,C,r.ttl!=null); });
-  food.forEach((f,i)=>{ const fx=f.x*C+C/2, fy=f.y*C+C/2; shadow(fx,fy+C*.38,C*.32); FRUITS[f.k].draw(fx,fy,C); gloss(fx+C*.28,fy-C*.28,C,tick+i*3); });
+  food.forEach((f,i)=>{ const fx=f.x*C+C/2, fy=f.y*C+C/2; bigItem(FRUITS[f.k].draw,fx,fy,C,false); });
   items.forEach(it=>{
     if(blink(it.ttl)) return;
     const x=it.x*C+it.s*C/2, y=it.y*C+it.s*C/2;
     if(it.t==='pine'){ shadow(x,y+C*.4,C*.28); drawPine(x,y,C*1.05); return; }
     shadow(x,y+C*.38,C*.3);
-    if(it.t==='gold'){ drawGold(x,y,C); gloss(x-C*.3,y-C*.3,C,tick+3); } else if(it.t==='bad') BADS[it.k].draw(x,y,C); else if(it.t==='coinS'||it.t==='coinG') drawCoin(x,y,C,it.t==='coinG'); else if(it.t==='fast') drawFast(x,y,C); else if(it.t==='nest') drawNest(x,y,C); else drawSlow(x,y,C);
+    if(it.t==='gold'){ drawGold(x,y,C); gloss(x-C*.3,y-C*.3,C,tick+3); } else if(it.t==='bad') bigItem(BADS[it.k].draw,x,y,C,true); else if(it.t==='coinS'||it.t==='coinG') drawCoin(x,y,C,it.t==='coinG'); else if(it.t==='fast') drawFast(x,y,C); else if(it.t==='nest') drawNest(x,y,C); else drawSlow(x,y,C);
   });
   babies.forEach(b=>renderSnake(skin,b.segs,b.d,C,false,.6));
   enemies.forEach(en=>{ if(blink(en.life)) return; const x=en.x*C+C/2,y=en.y*C+C/2;
