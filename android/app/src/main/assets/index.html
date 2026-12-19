@@ -105,7 +105,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div class="skname">Pozadí: <b id="bgName"></b></div><div class="skins" id="bgs"></div>
   <div class="skname">Had: <b id="skinName"></b></div><div class="picker"><button class="nav" id="skPrev" aria-label="Předchozí hadi">◀</button><div class="skins" id="skins"></div><button class="nav" id="skNext" aria-label="Další hadi">▶</button></div>
   <button class="main play" id="playBtn">Hrát ▶</button></div>
-  <div class="hud"><span>Kolo <b id="level">1</b>/10</span><span>Skóre <b id="score">0</b></span><span>Rekord <b id="best">0</b></span><span>Mince<span class=mlong> stř./zl.</span> <b id="coins">0 / 0</b></span><span id="status"></span></div>
+  <div class="hud"><span>Kolo <b id="level">1</b>/10 · <b id="prog">0/12</b></span><span>Skóre <b id="score">0</b></span><span>Rekord <b id="best">0</b></span><span>Mince<span class=mlong> stř./zl.</span> <b id="coins">0 / 0</b></span><span id="status"></span></div>
   <div class="screen">
     <canvas id="c"></canvas>
     <div class="msg" id="msg"><div class="box" id="msgBox"></div></div>
@@ -155,8 +155,8 @@ document.fonts&&document.fonts.ready.then(()=>{try{draw(state==='over'||state===
 if(window.name==='mobil') document.documentElement.classList.add('devm');
 $('x10Btn').onclick=e=>{x10=!x10;e.currentTarget.setAttribute('aria-pressed',x10);e.currentTarget.blur();};
 $('devBtn').onclick=()=>{const w=document.createElement('div');w.className='devwrap';w.innerHTML='<iframe name="mobil"></iframe><button>Zavřít ✕</button>';w.querySelector('iframe').src=location.href;w.querySelector('button').onclick=()=>w.remove();document.body.appendChild(w);};
-{const mb=$('menuBtn'),mn=$('menu');mb.onclick=e=>{e.stopPropagation();const o=mn.classList.toggle('open');mb.setAttribute('aria-expanded',o);};mn.addEventListener('click',()=>setTimeout(()=>{mn.classList.remove('open');mb.setAttribute('aria-expanded',false);}));document.addEventListener('click',e=>{if(!mn.contains(e.target)&&e.target!==mb){mn.classList.remove('open');mb.setAttribute('aria-expanded',false);}});}
-$('legBtn').onclick=e=>{e.stopPropagation();togTop(false);togLeg();};$('topBtn').onclick=e=>{e.stopPropagation();togTop();};$('topX').onclick=()=>togTop(false);$('fsBtn').onclick=e=>{e.stopPropagation();goFS();};document.addEventListener('fullscreenchange',()=>setTimeout(()=>{size();draw();},100));$('legend').onclick=()=>togLeg(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'){togLeg(false);togTop(false);togSetup(false);}});
+{const mb=$('menuBtn'),mn=$('menu');mb.onclick=e=>{e.stopPropagation();quietPause();const o=mn.classList.toggle('open');mb.setAttribute('aria-expanded',o);};mn.addEventListener('click',()=>setTimeout(()=>{mn.classList.remove('open');mb.setAttribute('aria-expanded',false);}));document.addEventListener('click',e=>{if(!mn.contains(e.target)&&e.target!==mb){mn.classList.remove('open');mb.setAttribute('aria-expanded',false);}});}
+$('legBtn').onclick=e=>{e.stopPropagation();quietPause();togTop(false);togLeg();};$('topBtn').onclick=e=>{e.stopPropagation();quietPause();togTop();};$('topX').onclick=()=>togTop(false);$('fsBtn').onclick=e=>{e.stopPropagation();goFS();};document.addEventListener('fullscreenchange',()=>setTimeout(()=>{size();draw();},100));$('legend').onclick=()=>togLeg(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'){togLeg(false);togTop(false);togSetup(false);}});
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.random()*n|0;
@@ -563,7 +563,7 @@ const REVIVE_COST=[1,2,3,5,8,13,21];
 let coins=0, silver=0, gold=0, coinsTotal=+store.coins||0;
 function updCoins(){ $('coins').textContent=silver+' / '+gold; }
 const NEWBTN='<button class="main newBtn">Nová hra</button>';
-const ENDBTNS='<div class="btns"><button class="main newBtn">Nová hra</button><button class="endBtn">Ukončit hru</button></div>';
+const ENDBTNS='<div class="btns"><button class="main replayBtn">Hrát znovu ▶</button><button class="newBtn">Jiný had / pozadí</button><button class="endBtn">Ukončit hru</button></div>';
 function save(){try{localStorage.setItem('had-v2',JSON.stringify({top,speed:speedLvl,skin:chosenSkin.id,sound:soundOn,coins:coinsTotal,bg,v3:1}))}catch(e){}}
 
 // sound
@@ -611,7 +611,7 @@ function reset(){
   const m=NY/3|0, mx=NX/2|0;
   snake=[{x:mx+1,y:m},{x:mx,y:m},{x:mx-1,y:m},{x:mx-2,y:m}];
   dir='right'; queue=[]; score=0; speed=lvlSpeed(1); state='ready'; lastNew=-1;
-  grow=0; items=[]; rocks=[]; enemies=[]; eff=null; lvlFx=null; winning=false; nextRock=10; rockAt=0; tick=0; note=null; food=[]; bleh=null; babies=[]; revives=0; level=1; setArena(); $('level').textContent=1; wrap=0; wrapNext=80+rnd(80);
+  grow=0; items=[]; rocks=[]; enemies=[]; eff=null; lvlFx=null; winning=false; nextRock=10; rockAt=0; tick=0; note=null; food=[]; bleh=null; babies=[]; revives=0; level=1; prog=0; lvlPend=false; sheds=[]; hist=[]; reviveDirs=null; wrapMark=null; pendRocks=null; setArena(); $('level').textContent=1; showProg(); wrap=0; wrapNext=80+rnd(80);
   skin=chosenSkin; markSkin();
   $('score').textContent=0; coins=0; silver=0; gold=0; updCoins();
   tunnels=[];
@@ -644,7 +644,8 @@ function freeSpot(s,minDist){
 function placeFood(one){
   while(food.length<Math.max(4,Math.round(11*(AR.x1-AR.x0)*(AR.y1-AR.y0)/510))){ const p=freeSpot(1,0); if(!p) return; food.push({x:p.x,y:p.y,k:pick(goodPool())}); if(one) return; }
 }
-function showMsg(html){ $('msg').hidden=false; $('msgBox').innerHTML=html; }
+function showMsg(html){ $('msg').hidden=false; $('msg').style.alignItems=''; $('msgBox').innerHTML=html; }
+function quietPause(){ if(state==='play'){ state='pause'; stop(); draw(); } }
 function stop(){ clearInterval(timer); timer=null; }
 let lvlFx=null;
 function run(){ stop(); if(lvlFx) return; timer=setInterval(step,Math.round(speed*(eff?eff.mul:1))); }
@@ -663,12 +664,13 @@ function turn(d){
   const last=queue.length?queue[queue.length-1]:dir;
   const [ax,ay]=DIRS[last],[bx,by]=DIRS[d];
   if(ax+bx===0&&ay+by===0&&snake.length>1) return;
+  if(reviveDirs&&state==='ready'&&!reviveDirs.includes(d)) return;
   if(d===last && state==='play') return;
   if(queue.length<3) queue.push(d);
-  if(state==='ready'||state==='pause'){ if(narrow()&&!document.fullscreenElement&&!window.__fsTried){window.__fsTried=1;goFS();} state='play'; $('msg').hidden=true; setFocus(true); run(); if(!narrow()){ try{cv.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){} } }
+  if(state==='ready'||state==='pause'){ reviveDirs=null; if(narrow()&&!document.fullscreenElement&&!window.__fsTried){window.__fsTried=1;goFS();} state='play'; $('msg').hidden=true; setFocus(true); run(); if(!narrow()){ try{cv.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){} } }
 }
 function togglePause(){
-  if(state==='play'){ state='pause'; stop(); showMsg('<strong>Pauza</strong>Pokračuj šipkou nebo pauzou'+ENDBTNS); }
+  if(state==='play'){ state='pause'; stop(); showMsg('<strong>Pauza</strong>Pokračuj šipkou nebo pauzou'+ENDBTNS); $('msg').style.alignItems=snake[0].y<NY/2?'flex-end':'flex-start'; }
   else if(state==='pause'){ state='play'; $('msg').hidden=true; run(); }
 }
 let x10=false, winning=false;
@@ -702,13 +704,42 @@ function win(){
   };
   requestAnimationFrame(frame);
 }
-function setScore(v){ if(x10&&v>score) v=score+(v-score)*10; score=Math.max(0,v); $('score').textContent=score; checkLevel(); if(score>=WIN_SCORE&&level>=10&&state==='play'&&!winning) setTimeout(win,0); }
-const LVL=[0,50,100,145,185,221,253,282,308,332], WIN_SCORE=354;
+function setScore(v){ if(x10&&v>score) v=score+(v-score)*10; score=Math.max(0,v); $('score').textContent=score; }
+const GOALS=[12,14,16,16,18,18,20,20,22,22];
+let prog=0;
+const goal=()=>GOALS[Math.min(level,10)-1];
+function showProg(){ $('prog').textContent=prog+'/'+goal(); }
+function addProg(n){ if(state!=='play') return; prog+=x10?n*10:n; showProg(); if(prog>=goal()&&!lvlPend){ lvlPend=true; setTimeout(levelUp,0); } }
+let lvlPend=false;
 const lvlSpeed=l=>Math.round(SPEEDS[speedLvl]*(1.6-(1.6-.46)*(l-1)/9));
-function checkLevel(){ const L=Math.min(10,LVL.filter(v=>score>=v).length); if(L<=level) return; level=L; setArena(); if(level>=4&&!tunnels.length) addTunnels(); $('level').textContent=level; speed=lvlSpeed(level); lvlFx={n:level,t0:Date.now()}; clearInterval(window.__lvI); window.__lvI=setInterval(()=>{ if(lvlFx&&state==='play') draw(); },50); clearTimeout(window.__lvT); window.__lvT=setTimeout(()=>{ clearInterval(window.__lvI); lvlFx=null; if(state==='play') run(); draw(); },2000); stop(); sMagic(); say(level===10?'Poslední 10. kolo!':'Kolo '+level+': rychleji, víc kámenů a potvor'); }
+function levelUp(){
+  if(level>=10){ if(!winning) setTimeout(win,0); return; }
+  lvlPend=false; stop(); state='shed'; hist=[]; pendRocks=null; queue=[]; grow=0;
+  const keep=Math.min(12,Math.ceil(snake.length/2));
+  const fin=()=>{
+    level++; prog=0; showProg(); setArena(); if(level>=4&&!tunnels.length) addTunnels();
+    rocks=rocks.filter(r=>r.ttl==null); $('level').textContent=level; speed=lvlSpeed(level);
+    lvlFx={n:level,t0:Date.now()}; sMagic(); state='pause'; draw();
+    clearInterval(window.__lvI); window.__lvI=setInterval(()=>{ if(lvlFx&&state==='pause') draw(); },50);
+    clearTimeout(window.__lvT); window.__lvT=setTimeout(()=>{ clearInterval(window.__lvI); lvlFx=null; draw(); },2000);
+  };
+  const shed=setInterval(()=>{ if(state!=='shed'){ clearInterval(shed); return; } if(snake.length>keep){ const t=snake.pop(); sheds.push({x:t.x,y:t.y,t0:Date.now()}); draw(); } else { clearInterval(shed); setTimeout(()=>{ sheds=[]; fin(); },250); } },45);
+}
+let sheds=[], hist=[], reviveDirs=null, wrapMark=null, pendRocks=null;
+function safeDirs(sn,d0){
+  const blocked=(x,y)=>rocks.some(r=>r.x===x&&r.y===y)||enemies.some(e=>e.x===x&&e.y===y);
+  const nxt=(h,d)=>{ let x=h.x+DIRS[d][0], y=h.y+DIRS[d][1]; if(outA(x,y)){ if(!(wrap>0)) return null; ({x,y}=wrapA(x,y)); } return {x,y}; };
+  const go=(body,d,depth)=>{ if(depth===0) return true;
+    for(const k of Object.keys(DIRS)){ const [a,b]=DIRS[k],[c,e]=DIRS[d]; if(a+c===0&&b+e===0) continue; const n=nxt(body[0],k); if(!n||blocked(n.x,n.y)) continue;
+      const rest=body.slice(0,-1); if(rest.some(p=>p.x===n.x&&p.y===n.y)) continue; if(go([n,...rest],k,depth-1)) return true; }
+    return false; };
+  return Object.keys(DIRS).filter(k=>{ const [a,b]=DIRS[k],[c,e]=DIRS[d0]; if(a+c===0&&b+e===0&&sn.length>1) return false; const n=nxt(sn[0],k); if(!n||blocked(n.x,n.y)) return false; const rest=sn.slice(0,-1); if(rest.some(p=>p.x===n.x&&p.y===n.y)) return false; return go([n,...rest],k,7); });
+}
+function safeSpot(){ const cands=[{snake,dir},...hist.slice().reverse()]; for(const c of cands){ if(c.snake.some(p=>rocks.some(r=>r.x===p.x&&r.y===p.y)||enemies.some(e=>e.x===p.x&&e.y===p.y))) continue; const ds=safeDirs(c.snake,c.dir); if(ds.length) return {snake:c.snake.map(p=>({x:p.x,y:p.y})),dir:c.dir,ds}; } return null; }
 
 function step(){
-  tick++;
+  tick++; hist.push({snake:snake.map(p=>({x:p.x,y:p.y})),dir}); if(hist.length>9) hist.shift();
+  if(wrap===1&&state==='play'){ wrap=0; const okNoWrap=safeDirs(snake,dir).length; wrap=1; if(!okNoWrap) wrap=2; }
   if(wrap>0){ if(--wrap===0){ wrapNext=80+rnd(80); say('Okraje se zase zavřely'); } }
   else if(--wrapNext<=0){ wrap=40+rnd(30); sMagic(); say('Okraje zbělaly: projedeš na druhou stranu!'); }
   if(queue.length) dir=queue.shift();
@@ -716,21 +747,21 @@ function step(){
   let n={x:h.x+dx,y:h.y+dy};
   const ti=tunnels.findIndex(t=>t.x===n.x&&t.y===n.y);
   if(ti>=0&&tunnels[ti^1]){ const o=tunnels[ti^1]; n={x:o.x,y:o.y}; tone(500,.18,'sine',.12,250); }
-  if(outA(n.x,n.y)){ if(wrap>0){ n=wrapA(n.x,n.y); } else return die('Narazil jsi do zdi'); }
+  if(outA(n.x,n.y)){ if(wrap>0){ n=wrapA(n.x,n.y); wrapMark={x:n.x,y:n.y,until:tick+4}; } else return die('Narazil jsi do zdi'); }
   { const r=rocks.find(r=>r.x===n.x&&r.y===n.y); if(r) return die(r.w?flood().die:'Narazil jsi do kamene'); }
   const body=grow>0?snake:snake.slice(0,-1);
   if(body.some(s=>s.x===n.x&&s.y===n.y)) return die('Kousl ses do ocasu');
   if(enemies.some(e=>e.x===n.x&&e.y===n.y)) return die('Čert tě chytil');
-  { const bi=babies.findIndex(b=>b.segs.some(s=>s.x===n.x&&s.y===n.y)); if(bi>=0){ grow+=babies[bi].segs.length; babies.splice(bi,1); setScore(score+3); sEat(); say('Hádek se připojil! +3'); } }
+  { const bi=babies.findIndex(b=>b.segs.some(s=>s.x===n.x&&s.y===n.y)); if(bi>=0){ grow+=1; babies.splice(bi,1); setScore(score+3); addProg(3); sEat(); say('Hádek se připojil! +3'); } }
   snake.unshift(n);
   let sound=false;
   const fi=food.findIndex(f=>f.x===n.x&&f.y===n.y);
-  if(fi>=0){ food.splice(fi,1); grow+=1; setScore(score+1); sEat(); sound=true; }
+  if(fi>=0){ food.splice(fi,1); grow+=1; setScore(score+1); addProg(1); sEat(); sound=true; }
   const hit=items.findIndex(it=>n.x>=it.x&&n.x<it.x+it.s&&n.y>=it.y&&n.y<it.y+it.s);
   let shrink=0;
   if(hit>=0){
     const it=items.splice(hit,1)[0]; sound=true;
-    if(it.t==='gold'){ grow+=5; setScore(score+5); sGold(); say('Zlaté ovoce: +5 dílků'); }
+    if(it.t==='gold'){ grow+=1; setScore(score+5); addProg(5); sGold(); say('Zlaté ovoce: +5 dílků'); }
     else if(it.t==='bad'){ shrink=2; setScore(score-2); sBleh(); say(BADS[it.k].name+': −2 dílky'); }
     else if(it.t==='pine'){ const others=visibleSkins().filter(s=>s!==skin); skin=others[rnd(others.length)]; markSkin(); setScore(score+3); grow+=1; sMagic(); say('Ananas: had se proměnil na '+skin.name); }
     else if(it.t==='fast'){ eff={mul:.55,left:60}; sFast(); say('Blesk!'); run(); }
@@ -786,25 +817,26 @@ function step(){
       const ttl=Math.random()<.4?50+rnd(60):null, [ax,ay]=Math.random()<.5?[1,0]:[0,1], len=Math.random()<.5?1:3+rnd(4);
       for(let j=0;j<len&&added<8&&rocks.length<cap;j++){ const x=p.x+ax*j,y=p.y+ay*j; if(occupied(x,y)||Math.abs(x-hd.x)+Math.abs(y-hd.y)<4) break; rocks.push({x,y,ttl}); added++; }
     }
-    if(added){ if(isFlood){ say(flood().say+' '+added+' polí'); } else { say('Objevilo se '+added+' kamenů'); } }
+    if(added){ pendRocks={cells:rocks.splice(rocks.length-added,added),at:tick+2}; }
   }
+  if(pendRocks&&tick>=pendRocks.at){ const hd=snake[0], cells=pendRocks.cells.filter(r=>!snake.some(p=>p.x===r.x&&p.y===r.y)&&Math.abs(r.x-hd.x)+Math.abs(r.y-hd.y)>1&&!food.some(f=>f.x===r.x&&f.y===r.y)); pendRocks=null; const n0=rocks.length; rocks.push(...cells); if(!safeDirs(snake,dir).length) rocks.length=n0; }
   if(note&&tick>note.until) note=null;
   status();
   draw();
 }
 function qualifies(){ const l=top[top.length-1]; return score>0&&(top.length<10||score>l.s||(score===l.s&&coins>(l.m||0))); }
-$('msgBox').addEventListener('click',e=>{ if(e.target.closest('.newBtn')) newGame(); else if(e.target.closest('.endBtn')){ stop(); state='over'; setFocus(false); showMsg(NEWBTN); togTop(true); } });
+$('msgBox').addEventListener('click',e=>{ if(e.target.closest('.replayBtn')){ reset(); $('msg').hidden=true; } else if(e.target.closest('.newBtn')) newGame(); else if(e.target.closest('.endBtn')){ stop(); state='over'; setFocus(false); showMsg(NEWBTN); togTop(true); } });
 function die(why){
   sDie(); stop(); state='dead'; eff=null; queue=[]; draw(true); status();
-  const hd=snake[0], free=Object.values(DIRS).some(([dx,dy])=>{ let x=hd.x+dx,y=hd.y+dy; if(outA(x,y)){ if(!wrap) return false; ({x,y}=wrapA(x,y)); } return !snake.slice(0,-1).some(s=>s.x===x&&s.y===y)&&!rocks.some(r=>r.x===x&&r.y===y)&&!enemies.some(e=>e.x===x&&e.y===y); });
-  if(!free) return over('Konec hry',why+'. Had je zamotaný a nemá kudy uniknout, oživení by nepomohlo. Skóre: '+score);
+  const spot=safeSpot();
+  if(!spot) return over('Konec hry',why+'. Had je zamotaný a ani o pár kroků zpátky nemá bezpečnou cestu, oživení by nepomohlo. Skóre: '+score);
   const price=REVIVE_COST[Math.min(revives,REVIVE_COST.length-1)], val=silver+2*gold;
   if(silver+gold===0) return over('Konec hry',why+'. Nemáš žádnou minci, hada nelze oživit. Skóre: '+score);
   if(val<price) return over('Konec hry',why+'. Oživení teď stojí '+price+' stříbrných (zlatá = 2) a na to nemáš. Skóre: '+score);
   const mixG=Math.min(gold,Math.ceil((price-silver)/2)), mixS=price-2*mixG;
   const cS='<span class="ci s"></span>', cG='<span class="ci g"></span>', low=why[0].toLowerCase()+why.slice(1);
   showMsg(`<strong>Au, ${esc(low)}!</strong><div>Máš ${cS} ${silver}, ${cG} ${gold}</div><div>Oživení č. ${revives+1} stojí ${price} ${cS} (${cG} = 2 ${cS})</div><div class="btns">${silver>=price?`<button class="main" id="paySilver">Oživení ${cS} ${price}</button>`:''}${gold>=Math.ceil(price/2)?`<button class="main" id="payGold">Oživení ${cG} ${Math.ceil(price/2)}</button>`:''}${silver<price&&gold<Math.ceil(price/2)?`<button class="main" id="payMix">Oživení ${cS} ${mixS} + ${cG} ${mixG}</button>`:''}<button id="endGame">Ukončit hru</button></div>`);
-  const ok=()=>{ revives++; state='ready'; enemies=[]; updCoins(); sGold(); draw(); status(); showMsg(`<strong>Had žije!</strong>Zbývá ${silver} stříbrných a ${gold} zlatých. Zvol směr a jeď dál.`); };
+  const ok=()=>{ revives++; snake=spot.snake; dir=spot.dir; queue=[]; grow=0; hist=[]; reviveDirs=spot.ds; state='ready'; updCoins(); sGold(); $('msg').hidden=true; draw(); status(); };
   if($('paySilver')) $('paySilver').addEventListener('click',()=>{ silver-=price; coins-=price; ok(); });
   if($('payGold')) $('payGold').addEventListener('click',()=>{ const g=Math.ceil(price/2); gold-=g; silver+=2*g-price; coins-=price; ok(); });
   if($('payMix')) $('payMix').addEventListener('click',()=>{ gold-=mixG; silver-=mixS; coins-=price; ok(); });
@@ -887,6 +919,10 @@ function draw(dead){
     if(en.leg){ const k=1-en.leg.t/4, lx=x+(en.leg.x*C+C/2-x)*Math.min(1,k+.25), ly=y+(en.leg.y*C+C/2-y)*Math.min(1,k+.25); ctx.strokeStyle='#7a120c'; ctx.lineWidth=Math.max(2,C*.07); ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(x,y+C*.2); ctx.quadraticCurveTo((x+lx)/2,Math.min(y,ly)-C*.6,lx,ly); ctx.stroke(); ctx.lineCap='butt'; ctx.fillStyle='#1b1b1b'; ctx.beginPath(); ctx.ellipse(lx,ly,C*.12,C*.08,0,0,7); ctx.fill(); }
     shadow(x,y+C*.4,C*.3); drawEnemy(x,y,C); });
   const {cx,cy,dx,dy,px,py}=renderSnake(skin,snake,dir,C,dead);
+  if(pendRocks){ ctx.save(); ctx.setLineDash([C*.15,C*.1]); ctx.lineWidth=Math.max(2,C*.08); ctx.strokeStyle=pendRocks.cells[0]&&pendRocks.cells[0].w?flood().c||'#4fc3f7':'#c8c8d0'; ctx.globalAlpha=.55+.45*Math.sin(Date.now()/90); pendRocks.cells.forEach(r=>ctx.strokeRect(r.x*C+C*.1,r.y*C+C*.1,C*.8,C*.8)); ctx.restore(); }
+  if(wrapMark&&tick<=wrapMark.until){ ctx.save(); ctx.strokeStyle='#fff'; ctx.lineWidth=Math.max(2,C*.08); ctx.globalAlpha=.8; ctx.beginPath(); ctx.arc(wrapMark.x*C+C/2,wrapMark.y*C+C/2,C*.6,0,7); ctx.stroke(); ctx.restore(); }
+  if(reviveDirs&&state==='ready'){ const h=snake[0], pul=.6+.4*Math.sin(Date.now()/160); ctx.save(); ctx.globalAlpha=pul; reviveDirs.forEach(k=>{ const [a,b]=DIRS[k]; let x=h.x+a,y=h.y+b; if(outA(x,y)) ({x,y}=wrapA(x,y)); const X=x*C+C/2,Y=y*C+C/2,s=C*.34; ctx.fillStyle='#b6f03c'; ctx.shadowColor='#b6f03c'; ctx.shadowBlur=C*.4; poly([[X+a*s,Y+b*s],[X-a*s*.6-b*s*.8,Y-b*s*.6-a*s*.8],[X-a*s*.6+b*s*.8,Y-b*s*.6+a*s*.8]],'#b6f03c'); }); ctx.restore(); clearTimeout(window.__rvT); window.__rvT=setTimeout(()=>{ if(reviveDirs&&state==='ready') draw(); },60); }
+  if(sheds.length){ const nw=Date.now(); ctx.save(); sheds.forEach(p=>{ const k=Math.max(0,1-(nw-p.t0)/500); if(!k) return; ctx.globalAlpha=k*.7; ctx.strokeStyle='#fff'; ctx.lineWidth=Math.max(1,C*.06); ctx.setLineDash([C*.12,C*.1]); ctx.beginPath(); ctx.arc(p.x*C+C/2,p.y*C+C/2,C*(.42+(1-k)*.2),0,7); ctx.stroke(); }); ctx.restore(); }
   if(bleh&&tick<=bleh.until&&!dead){
     ctx.fillStyle='#8fd14f'; for(let k=1;k<=3;k++){ ctx.beginPath(); ctx.arc(cx+dx*C*(.45+k*.22)+px*C*(k%2?.1:-.1),cy+dy*C*(.45+k*.22)+py*C*(k%2?.1:-.1),C*(.12-k*.02),0,7); ctx.fill(); }
     ctx.font=`${Math.max(13,C*.45|0)}px 'Russo One', Arial, sans-serif`; ctx.textBaseline='middle';
@@ -903,12 +939,12 @@ function buildLegend(){
   document.documentElement.style.setProperty('--pv',curBg().cols[1]);
   const L=[
     'Dobroty',
-    ...goodPool().map(i=>[FRUITS[i].draw,cap(FRUITS[i].name),'+1 dílek']),
-    [drawGold,'Zlaté ovoce','+5 dílků'],
+    ...goodPool().map(i=>[FRUITS[i].draw,cap(FRUITS[i].name),'+1 bod do cíle kola, +1 dílek']),
+    [drawGold,'Zlaté ovoce','+5 bodů do cíle kola, +1 dílek'],
     'Pomocníci',
     [drawFast,'Blesk','na chvíli zrychlí'],
     [drawSlow,'Šnek','na chvíli zpomalí'],
-    [drawNest,'Porodnice','vylíhne se hádek, chyť ho a připojí se, +3'],
+    [drawNest,'Porodnice','vylíhne se hádek, chyť ho: +3 body do cíle kola, +1 dílek'],
     [(x,y,r)=>drawCoin(x,y,r,false),'Stříbrná mince','1 mince na oživení'],
     [(x,y,r)=>drawCoin(x,y,r,true),'Zlatá mince','vzácná, má hodnotu 2'],
     [(x,y,r)=>drawPine(x,y,r*1.1),'Ananas','promění hada, +3'],
