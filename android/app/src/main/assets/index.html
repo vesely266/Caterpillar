@@ -657,7 +657,7 @@ function showMsg(html){ $('msg').hidden=false; $('msg').style.alignItems=''; $('
 function quietPause(){ if(state==='play'){ state='pause'; stop(); draw(); } }
 function stop(){ clearInterval(timer); timer=null; }
 let lvlFx=null;
-function run(){ stop(); if(lvlFx) return; timer=setInterval(step,Math.round(speed*(eff?eff.mul:1))); }
+function run(){ stop(); lvlFx=null; timer=setInterval(step,Math.round(speed*(eff?eff.mul:1))); }
 function say(t){}
 function status(){
   const parts=[];
