@@ -1026,6 +1026,8 @@ function show(){try{if(sessionStorage.instX)return}catch(e){}bar.hidden=false;ba
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;tx.textContent='';go.hidden=false;show();});
 go.onclick=function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){bar.hidden=true;ev=null;});};
 addEventListener('appinstalled',function(){bar.hidden=true;});
+var android=/Android/.test(navigator.userAgent);
+if(android)setTimeout(function(){if(ev)return;var u='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end';go.hidden=false;tx.textContent='';go.onclick=function(){location.href=u;};show();},2500);
 var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 if(ios){tx.innerHTML='Hru si dej na plochu: dole klepni na <b>Sdílet</b> <span style="font-size:18px">⬆️</span> a pak <b>Přidat na plochu</b>';show();}
 })();</script></body></html>
