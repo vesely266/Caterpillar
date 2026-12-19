@@ -668,7 +668,7 @@ function turn(d){
   if(reviveDirs&&state==='ready'&&!reviveDirs.includes(d)) return;
   if(d===last && state==='play') return;
   if(queue.length<3) queue.push(d);
-  if(state==='ready'||state==='pause'){ reviveDirs=null; if(narrow()&&!document.fullscreenElement&&!window.__fsTried){window.__fsTried=1;goFS();} state='play'; $('msg').hidden=true; setFocus(true); run(); if(!narrow()){ try{cv.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){} } }
+  if(state==='ready'||state==='pause'){ reviveDirs=null; state='play'; $('msg').hidden=true; setFocus(true); run(); if(!narrow()){ try{cv.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){} } }
 }
 function togglePause(){
   if(state==='play'){ state='pause'; stop(); showMsg('<strong>Pauza</strong>Pokračuj šipkou nebo pauzou'+ENDBTNS); $('msg').style.alignItems=snake[0].y<NY/2?'flex-end':'flex-start'; }
