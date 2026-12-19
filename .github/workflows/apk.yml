@@ -16,15 +16,34 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
-      - name: Sestavit APK
+          gradle-version: '8.11.1'
+      - name: Podpisový klíč (z GitHub Secrets)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "Podepisuji stálým klíčem."
+          else
+            echo "::warning::Chybí tajemství ANDROID_KEYSTORE_B64 – sestavení bude podepsané dočasným klíčem a do Google Play nepůjde nahrát."
+          fi
+      - name: Sestavit APK a AAB
         working-directory: android
-        run: gradle --no-daemon assembleDebug
+        env:
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: gradle --no-daemon assembleRelease bundleRelease
       - name: Přejmenovat
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Caterpillar.apk
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Caterpillar.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab Caterpillar.aab
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
           name: Caterpillar ${{ github.run_number }}
           make_latest: true
-          files: Caterpillar.apk
+          files: |
+            Caterpillar.apk
+            Caterpillar.aab
