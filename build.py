@@ -1,3 +1,5 @@
+import shutil
+shutil.copy('/home/user/had/index.html','/home/user/caterpillar/android/app/src/main/assets/index.html')
 # Vytvoří index.html pro GitHub Pages z verze hry na claude.ai (/home/user/had/index.html)
 s=open('/home/user/had/index.html').read()
 s=s.replace('<title>Hra Had</title>','<title>Caterpillar</title>',1)

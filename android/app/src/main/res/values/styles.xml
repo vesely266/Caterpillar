@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Hra" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">#14102e</item>
+        <item name="android:statusBarColor">#14102e</item>
+        <item name="android:navigationBarColor">#14102e</item>
+    </style>
+</resources>
