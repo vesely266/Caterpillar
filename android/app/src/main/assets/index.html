@@ -972,7 +972,7 @@ function step(){
   draw();
 }
 function qualifies(){ const l=top[top.length-1]; return score>0&&(top.length<10||score>l.s||(score===l.s&&coins>(l.m||0))); }
-$('msgBox').addEventListener('click',e=>{ if(e.target.closest('.replayBtn')){ reset(); $('msg').hidden=true; } else if(e.target.closest('.newBtn')) newGame(); else if(e.target.closest('.endBtn')){ stop(); state='over'; setFocus(false); showMsg(NEWBTN); togTop(true); } });
+$('msgBox').addEventListener('click',e=>{ if(e.target.closest('.replayBtn')){ reset(); $('msg').hidden=true; } else if(e.target.closest('.newBtn')) newGame(); else if(e.target.closest('.endBtn')){ stop(); state='over'; setFocus(false); showMsg(NEWBTN); quitApp(); } /* Ukončit hru = opravdu ukončit (přání TV), ne tabulka */ });
 function die(why){
   sDie(); stop(); state='dead'; eff=null; queue=[]; draw(true); status();
   const spot=safeSpot();
@@ -1229,9 +1229,11 @@ document.querySelectorAll('.pad [data-d]').forEach(b=>b.addEventListener('pointe
 $('pause').addEventListener('click',togglePause);
 $('quitBtn').addEventListener('click',()=>{ $('quitBtn').blur(); togSetup(false);
   if(['play','pause','dead'].includes(state)||(state==='ready'&&score>0)){ stop(); return over('Konec hry','Hru jsi ukončil. Skóre: '+score); }
+  quitApp(); });
+function quitApp(){
   stop(); if(window.CaterpillarApp&&CaterpillarApp.quit){ try{ CaterpillarApp.quit(); return; }catch(e){} }
-  togSetup(false); const d=document.createElement('div'); d.className='bye'; d.innerHTML='<div>Díky za hru! 👋</div><small>'+((navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'Hru zavřeš přejetím prstem ze spodního okraje nahoru.':'Teď můžeš zavřít tuto stránku.')+'</small><button class="main">Hrát znovu ▶</button>'; document.body.appendChild(d);
-  d.querySelector('button').addEventListener('click',()=>{ d.remove(); newGame(); }); });
+  togSetup(false); togTop(false); togLeg(false); const d=document.createElement('div'); d.className='bye'; d.innerHTML='<div>Díky za hru! 👋</div><small>'+((navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'Hru zavřeš přejetím prstem ze spodního okraje nahoru.':'Teď můžeš zavřít tuto stránku.')+'</small><button class="main">Hrát znovu ▶</button>'; document.body.appendChild(d);
+  d.querySelector('button').addEventListener('click',()=>{ d.remove(); newGame(); }); }
 $('again').addEventListener('click',()=>{ newGame(); $('again').blur(); });
 $('setupX').onclick=()=>togSetup(false);
 $('playBtn').onclick=()=>{ togSetup(false); if(state!=='ready') reset(); skin=chosenSkin; $('msg').hidden=true; turn(dir); };
