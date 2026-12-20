@@ -9,7 +9,7 @@ head=('<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobil
 s=s.replace('<meta charset=utf8>','<meta charset=utf8>'+head,1)
 inst='''<div id="instBar" hidden style="position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 12px;border-radius:14px;background:#1b1640;border:2px solid #3de8ff;box-shadow:0 0 18px #3de8ff88;color:#fff;font:600 15px -apple-system,Arial,sans-serif;text-align:center"><span id="instTx"></span><button id="instGo" hidden style="padding:9px 14px;border-radius:10px;border:0;background:linear-gradient(#ff7ad9,#e0309f);color:#fff;font:700 15px inherit">📲 Nainstalovat hru</button><button id="instX" aria-label="Zavřít" style="border:0;background:none;color:#aaa;font-size:20px">✕</button></div>
 <script>(function(){var standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;if(standalone)return;
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});
 var bar=document.getElementById('instBar'),tx=document.getElementById('instTx'),go=document.getElementById('instGo'),ev=null;
 document.getElementById('instX').onclick=function(){bar.hidden=true;try{sessionStorage.instX=1}catch(e){}};
 function show(){try{if(sessionStorage.instX)return}catch(e){}bar.hidden=false;bar.style.display='flex';}
