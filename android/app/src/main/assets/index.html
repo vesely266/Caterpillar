@@ -142,7 +142,7 @@ const wrapA=(x,y)=>{const w=AR.x1-AR.x0,h=AR.y1-AR.y0;return {x:AR.x0+((x-AR.x0)
 function setArena(){const f=1,aw=Math.min(NX,Math.max(9,Math.round(NX*f))),ah=Math.min(NY,Math.max(9,Math.round(NY*f))),x0=(NX-aw)>>1,y0=(NY-ah)>>1;AR={x0,y0,x1:x0+aw,y1:y0+ah};}
 const narrow=()=>window.innerWidth<700;
 const VH=()=>(window.visualViewport&&visualViewport.height)||window.innerHeight;
-function calcNY(nx){ if(window.innerWidth>600) return 17; const c=Math.floor(availW()/nx), rest=cv&&cv.offsetHeight?$('shell').getBoundingClientRect().height-cv.getBoundingClientRect().height+12:250; return Math.max(9,Math.min(24,Math.floor((VH()-rest)/c))); }
+function calcNY(nx){ if(window.innerWidth>600) return 17; const c=Math.floor(availW()/nx), rest=cv&&cv.offsetHeight?$('shell').getBoundingClientRect().height-cv.getBoundingClientRect().height+12:250; const rs=getComputedStyle(document.documentElement), pad=(parseFloat(rs.paddingTop)||0)+(parseFloat(rs.paddingBottom)||0)+(parseFloat(getComputedStyle(document.body).paddingTop)||0)+(parseFloat(getComputedStyle(document.body).paddingBottom)||0); return Math.max(9,Math.min(24,Math.floor((VH()-rest-pad)/c))); }
 const availW=()=>Math.min(window.innerWidth,document.documentElement.clientWidth||9999)-(window.innerWidth<=600?14:66);
 const touch=matchMedia('(pointer:coarse)').matches;
 function togTop(o){const l=document.querySelector('.top10');o=o??!l.classList.contains('open');l.classList.toggle('open',o);$('topBtn').setAttribute('aria-expanded',o);if(o)togLeg(false);}
@@ -602,7 +602,7 @@ let rockAt=0,level=1,wrap=0,wrapNext=100,revives=0,bleh=null,babies=[],snake,dir
 function size(){
   if(snake&&state==='ready'&&score===0&&window.innerWidth<=600&&calcNY(13)!==NY){ reset(); return; }
   let reserve=narrow()?280:140; if(window.innerWidth<=600&&cv.offsetHeight){ const sh=$('shell').getBoundingClientRect().height-cv.getBoundingClientRect().height; if(sh>50) reserve=sh+8; }
-  CELL=window.innerWidth<=600?Math.min(80,Math.floor(availW()/NX)):Math.max(9,Math.min(80,Math.floor(availW()/NX),Math.floor(Math.max(200,VH()-reserve)/NY)));
+  CELL=window.innerWidth<=600?Math.max(9,Math.min(80,Math.floor(availW()/NX),cv.offsetHeight?Math.floor((VH()-reserve-4-(parseFloat(getComputedStyle(document.documentElement).paddingTop)||0)-(parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0)-(parseFloat(getComputedStyle(document.body).paddingTop)||0)-(parseFloat(getComputedStyle(document.body).paddingBottom)||0))/NY):80)):Math.max(9,Math.min(80,Math.floor(availW()/NX),Math.floor(Math.max(200,VH()-reserve)/NY)));
   const SW=NX*CELL, SH=NY*CELL, dpr=window.devicePixelRatio||1;
   cv.width=SW*dpr; cv.height=SH*dpr; cv.style.width=SW+'px'; cv.style.height=SH+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
