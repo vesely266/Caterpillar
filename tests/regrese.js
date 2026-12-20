@@ -73,6 +73,11 @@ for(const [w,hh,lab] of SIZES){ const mob=w<=600, sz=`${lab} ${w}×${hh}`;
   }
   ok(sz,'Žádné chyby ve hře', errs.length===0, errs.join(' | '));
   await c.close(); }
+// ikona z plochy musí otevřít hru, ne návod
+for(const g of ['iphone.html','android.html']){ const c=await b.newContext({viewport:{width:390,height:844},isMobile:true}); const p=await c.newPage();
+  await p.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true})});
+  await p.goto('file://'+path.join(__dirname,'..',g)).catch(()=>{}); await p.waitForTimeout(500);
+  const u=p.url(); ok('ikona z plochy',`${g}: ikona na ploše spustí hru`, /\/(index\.html)?$/.test(u)&&!u.includes(g), u); await c.close(); }
 await b.close();
 const bad=res.filter(r=>!r.pass), names=[...new Set(res.map(r=>r.name))];
 let md='# Kontrola Caterpillar\n\n'+(bad.length?`❌ ${bad.length} z ${res.length} kontrol neprošlo\n\n`:`✅ Všech ${res.length} kontrol prošlo na ${SIZES.length} velikostech\n\n`);
