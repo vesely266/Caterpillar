@@ -53,7 +53,7 @@ function exposeFixtures() {
     }
   };
 }
-const testHtml = mobile.replace(marker, () => '(' + exposeFixtures.toString() + ')();\n' + marker);
+const testHtml = mobile.replace(marker, () => '(' + exposeFixtures.toString() + ')();\n' + marker).replace('</head>','<style>#title{display:none!important}</style></head>');
 const errors = [];
 let passed = 0, failed = 0;
 function check(name, ok, detail) {
@@ -103,6 +103,8 @@ async function hitTest(width,height,device) {
     await p.waitForFunction(() => !document.getElementById('intro'));
     // Na webu může být instalační nabídka záměrně zpožděná.
     await p.waitForFunction(() => performance.now() > 3850);
+    // Nový vzhled: nejdřív úvodní obrazovka s tlačítkem HRÁT.
+    if (await p.evaluate(() => { const t=document.getElementById('title'); return !!t && getComputedStyle(t).display!=='none'; })) await p.locator('#tPlay').tap({force:true});
     await p.locator('.pad [data-d=right]').tap();
     const missed = await p.evaluate(() => [...document.querySelectorAll('.pad button')].flatMap(el => {
       const r = el.getBoundingClientRect();

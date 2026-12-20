@@ -5,6 +5,9 @@ let h=fs.readFileSync(src,'utf8');
 const hook="window.__T={st:()=>({state,NX,NY,CELL,level,len:snake.length,head:snake[0],dir,q:queue.slice()}),die:w=>die(w),over:()=>over('Konec hry','Test'),coins:v=>{silver=v;updCoins()},lvl:()=>{prog=goal();levelUp()},turn:d=>turn(d),pause:()=>togglePause&&togglePause(),x:s=>eval(s)};function die(why){";
 if(!h.includes('function die(why){')) throw 'hook';
 h=h.replace('function die(why){',hook);
+const tmpT=path.join(os.tmpdir(),'cat-test-titul.html'); fs.writeFileSync(tmpT,h);
+// ostatní kontroly běží bez úvodní obrazovky (ta má vlastní kontroly níže)
+h=h.replace('</head>','<style>#title{display:none!important}</style></head>');
 const tmp=path.join(os.tmpdir(),'cat-test.html'); fs.writeFileSync(tmp,h);
 const SIZES=process.env.ONE?[[390,844,'iPhone'],[1280,720,'počítač']]:[[320,568,'iPhone SE'],[360,640,'malý Android'],[360,780,'Android'],[390,844,'iPhone'],[412,915,'velký Android'],[430,932,'iPhone Pro Max'],[1280,720,'počítač'],[1000,800,'počítač 2'],[768,1024,'iPad mini na výšku'],[1024,768,'iPad mini na šířku'],[820,1180,'iPad na výšku'],[1180,820,'iPad na šířku'],[800,1280,'Android tablet na výšku'],[1280,800,'Android tablet na šířku']];
 const res=[];
@@ -167,11 +170,26 @@ for(const g of ['iphone.html','android.html']){ const c=await b.newContext({view
     await p.click('#msgBox .endBtn'); await p.waitForTimeout(500);
     const r=await p.evaluate(()=>({bye:!!document.querySelector('.bye'),st:__T.st().state,top:document.querySelector('.top10').classList.contains('open')}));
     ok(`${w}×${hh}`,'Ukončit hru po konci: bez rozlučkové stránky a bez tabulky, zpět na začátek', !r.bye&&!r.top&&r.st==='ready', JSON.stringify(r)); await c.close(); }
+  if(/class="mm"/.test(h)) for(const [w,hh,m] of [[390,844,1],[360,640,1],[1280,720,0]]){ const c=await b.newContext({viewport:{width:w,height:hh},isMobile:!!m,hasTouch:!!m}); const p=await c.newPage();
+    await p.goto('file://'+tmpT); await p.waitForTimeout(4300);
+    const v=await p.evaluate(()=>{const T=document.getElementById('title'),L=document.getElementById('tlogo').getBoundingClientRect(),P=document.getElementById('tPlay').getBoundingClientRect();return {vis:getComputedStyle(T).display!=='none',inX:L.left>=-2&&L.right<=innerWidth+2,noOv:L.bottom<=P.top,play:P.bottom<=innerHeight}});
+    ok(`${w}×${hh}`,'Úvodní obrazovka: logo i HRÁT celé vidět, nepřekrývají se', v.vis&&v.inX&&v.noOv&&v.play, JSON.stringify(v));
+    await p.click('#tPlay',{force:true}); await p.waitForTimeout(500);
+    const r=await p.evaluate(()=>({hid:getComputedStyle(document.getElementById('title')).display==='none',st:__T.st().state}));
+    ok(`${w}×${hh}`,'Úvodní obrazovka: HRÁT ji schová a připraví hru', r.hid&&(r.st==='ready'||r.st==='play'), JSON.stringify(r));
+    await p.evaluate(()=>__T.x("top=[];score=0;over('Konec hry','Test')")); await p.waitForTimeout(400);
+    await p.click('#msgBox .endBtn'); await p.waitForTimeout(500);
+    const q=await p.evaluate(()=>({vis:getComputedStyle(document.getElementById('title')).display!=='none',bye:!!document.querySelector('.bye')}));
+    ok(`${w}×${hh}`,'Ukončit hru: na webu zpět na úvodní obrazovku, bez loučicí stránky', q.vis&&!q.bye, JSON.stringify(q)); await c.close(); }
   // instalační lišta na webu nesmí překrýt ovládání během hry
   for(const [w,hh] of [[320,568],[360,640],[375,667],[390,844],[412,915]]){
     const c=await b.newContext({viewport:{width:w,height:hh},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'}); const p=await c.newPage();
     await p.goto('file://'+path.join(ROOT,'index.html')); await p.waitForTimeout(400);
     await p.waitForTimeout(2800);
+    if(await p.evaluate(()=>{const t=document.getElementById('title');return !!t&&getComputedStyle(t).display!=='none'})){
+      const ib=await p.evaluate(()=>{const b=document.getElementById('instBar');if(!b||b.hidden)return 'skryta';const r=b.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return b.contains(t)?'navrchu':'zakryta'});
+      ok(`web ${w}×${hh}`,'Web: instalační lišta není schovaná pod úvodní obrazovkou', ib!=='zakryta', ib);
+      await p.click('#tPlay',{force:true}); await p.waitForTimeout(400); }
     const hit0=await p.evaluate(()=>{const e=document.querySelector('.pad [data-d=right]'),r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e===t||e.contains(t)});
     ok(`web ${w}×${hh}`,'Web: instalační lišta na startu nezakrývá šipky', hit0);
     await p.locator('.pad [data-d=right]').tap(); await p.waitForTimeout(3000);

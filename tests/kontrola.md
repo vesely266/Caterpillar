@@ -1,6 +1,6 @@
-# Kontrola Caterpillar (verze 21.12. 0:20)
+# Kontrola Caterpillar (?)
 
-✅ Všech 393 kontrol prošlo na 14 velikostech
+✅ Všech 407 kontrol prošlo na 14 velikostech
 
 | Kontrola | Výsledek |
 |---|---|
@@ -64,5 +64,9 @@
 | Po zapsání do Top 10 hned tabulka, nový zápis vidět, tlačítka pod ní | ✅ 4×|
 | Top 10 má vždy 10 řádků, volná místa s pomlčkou | ✅ 1×|
 | Ukončit hru po konci: bez rozlučkové stránky a bez tabulky, zpět na začátek | ✅ 2×|
+| Úvodní obrazovka: logo i HRÁT celé vidět, nepřekrývají se | ✅ 3×|
+| Úvodní obrazovka: HRÁT ji schová a připraví hru | ✅ 3×|
+| Ukončit hru: na webu zpět na úvodní obrazovku, bez loučicí stránky | ✅ 3×|
+| Web: instalační lišta není schovaná pod úvodní obrazovkou | ✅ 5×|
 | Web: instalační lišta na startu nezakrývá šipky | ✅ 5×|
 | Web: instalační lišta během hry nepřekrývá pauzu ani šipky | ✅ 5×|
