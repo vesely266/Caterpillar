@@ -91,15 +91,13 @@ for(const [w,hh,lab] of SIZES){ const ph=w<=600, mob=ph||/iPad|tablet/.test(lab)
 { const c=await b.newContext(); const p=await c.newPage(); await p.goto('file://'+tmp); await p.waitForTimeout(300);
   const r=await p.evaluate(()=>{window.onerror('Script error.','',0,0);return !document.getElementById('errBox')});
   ok('chybové hlášky','Neškodná hláška „Script error.“ se nezobrazí', r); await c.close(); }
-// červené X: na úvodu ukáže rozloučení s funkčním „Hrát znovu“, během hry ukončí hru
+// červené X: na úvodu vrátí na začátek bez rozlučkové stránky (web zavřít nejde), během hry ukončí hru
 { const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}); const p=await c.newPage(); await p.goto('file://'+tmp); await p.waitForTimeout(400);
-  await p.evaluate(()=>document.getElementById('intro')?.remove()); await p.locator('#quitBtn').tap(); await p.waitForTimeout(300);
-  const r1=await p.evaluate(()=>!!document.querySelector('.bye button'));
-  await p.locator('.bye button').tap().catch(()=>{}); await p.waitForTimeout(300);
-  const r2=await p.evaluate(()=>!document.querySelector('.bye')&&document.getElementById('setup').classList.contains('open'));
+  await p.evaluate(()=>document.getElementById('intro')?.remove()); await p.locator('#quitBtn').tap(); await p.waitForTimeout(400);
+  const r1=await p.evaluate(()=>!document.querySelector('.bye')&&__T.st().state==='ready');
   await p.evaluate(()=>document.querySelector('#playBtn')?.click()); await p.locator('.pad [data-d=up]').tap(); await p.waitForTimeout(300);
   await p.locator('#quitBtn').tap(); await p.waitForTimeout(300); const r3=await p.evaluate(()=>__T.st().state==='over');
-  ok('červené X','Červené X na úvodu zobrazí rozloučení', r1); ok('červené X','„Hrát znovu“ z rozloučení vrátí do hry', r2); ok('červené X','Červené X během hry hru ukončí', r3); await c.close(); }
+  ok('červené X','Červené X na úvodu: žádná rozlučková stránka, hra připravená na začátku', r1); ok('červené X','Červené X během hry hru ukončí', r3); await c.close(); }
 // nástup hry zmizí a nepřekáží
 { const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}); const p=await c.newPage(); await p.goto('file://'+tmp); await p.waitForTimeout(4000);
   ok('nástup','Úvodní animace sama zmizí', await p.evaluate(()=>!document.getElementById('intro'))); await c.close(); }
@@ -166,12 +164,9 @@ for(const g of ['iphone.html','android.html']){ const c=await b.newContext({view
   for(const [w,hh,m] of [[390,844,1],[1280,720,0]]){ const c=await b.newContext({viewport:{width:w,height:hh},isMobile:!!m,hasTouch:!!m}); const p=await c.newPage();
     await p.goto('file://'+tmp); await p.waitForTimeout(500);
     await p.evaluate(()=>__T.x("top=[];score=0;over('Konec hry','Test')")); await p.waitForTimeout(400);
-    await p.click('#msgBox .endBtn'); await p.waitForTimeout(300);
-    const r=await p.evaluate(()=>({bye:!!document.querySelector('.bye'),btn:!!document.querySelector('.bye button'),top:document.querySelector('.top10').classList.contains('open')}));
-    ok(`${w}×${hh}`,'Ukončit hru po konci: rozloučení s tlačítkem Hrát znovu, žádná tabulka bez tlačítek', r.bye&&r.btn&&!r.top, JSON.stringify(r));
-    await p.click('.bye button'); await p.waitForTimeout(300);
-    const r2=await p.evaluate(()=>({bye:!!document.querySelector('.bye'),st:__T.st().state}));
-    ok(`${w}×${hh}`,'Z rozloučení jde hrát znovu', !r2.bye&&r2.st==='ready', JSON.stringify(r2)); await c.close(); }
+    await p.click('#msgBox .endBtn'); await p.waitForTimeout(500);
+    const r=await p.evaluate(()=>({bye:!!document.querySelector('.bye'),st:__T.st().state,top:document.querySelector('.top10').classList.contains('open')}));
+    ok(`${w}×${hh}`,'Ukončit hru po konci: bez rozlučkové stránky a bez tabulky, zpět na začátek', !r.bye&&!r.top&&r.st==='ready', JSON.stringify(r)); await c.close(); }
   // instalační lišta na webu nesmí překrýt ovládání během hry
   for(const [w,hh] of [[320,568],[360,640],[375,667],[390,844],[412,915]]){
     const c=await b.newContext({viewport:{width:w,height:hh},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'}); const p=await c.newPage();
