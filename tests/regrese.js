@@ -163,6 +163,15 @@ for(const g of ['iphone.html','android.html']){ const c=await b.newContext({view
     await p.fill('#nameIn','Test'); await p.click('#nameForm button'); await p.waitForTimeout(500);
     const r=await p.evaluate(()=>({m:[...document.querySelectorAll('#msgBox tbody tr')].map(t=>t.className).join(','),t:document.querySelectorAll('#tbody tr.empty').length,tr:document.querySelectorAll('#tbody tr').length}));
     ok('Top 10','Top 10 má vždy 10 řádků, volná místa s pomlčkou', r.m.split(',').length===10&&r.m.split(',').filter(x=>x==='empty').length===7&&r.t===7&&r.tr===10, JSON.stringify(r)); await c.close(); }
+  for(const [w,hh,m] of [[390,844,1],[1280,720,0]]){ const c=await b.newContext({viewport:{width:w,height:hh},isMobile:!!m,hasTouch:!!m}); const p=await c.newPage();
+    await p.goto('file://'+tmp); await p.waitForTimeout(500);
+    await p.evaluate(()=>__T.x("top=[];score=0;over('Konec hry','Test')")); await p.waitForTimeout(400);
+    await p.click('#msgBox .endBtn'); await p.waitForTimeout(300);
+    const r=await p.evaluate(()=>({bye:!!document.querySelector('.bye'),btn:!!document.querySelector('.bye button'),top:document.querySelector('.top10').classList.contains('open')}));
+    ok(`${w}×${hh}`,'Ukončit hru po konci: rozloučení s tlačítkem Hrát znovu, žádná tabulka bez tlačítek', r.bye&&r.btn&&!r.top, JSON.stringify(r));
+    await p.click('.bye button'); await p.waitForTimeout(300);
+    const r2=await p.evaluate(()=>({bye:!!document.querySelector('.bye'),st:__T.st().state}));
+    ok(`${w}×${hh}`,'Z rozloučení jde hrát znovu', !r2.bye&&r2.st==='ready', JSON.stringify(r2)); await c.close(); }
   // instalační lišta na webu nesmí překrýt ovládání během hry
   for(const [w,hh] of [[320,568],[360,640],[375,667],[390,844],[412,915]]){
     const c=await b.newContext({viewport:{width:w,height:hh},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'}); const p=await c.newPage();
