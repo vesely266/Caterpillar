@@ -6,12 +6,12 @@ const hook="window.__T={st:()=>({state,NX,NY,CELL,level,len:snake.length,head:sn
 if(!h.includes('function die(why){')) throw 'hook';
 h=h.replace('function die(why){',hook);
 const tmp=path.join(os.tmpdir(),'cat-test.html'); fs.writeFileSync(tmp,h);
-const SIZES=process.env.ONE?[[390,844,'iPhone'],[1280,720,'počítač']]:[[320,568,'iPhone SE'],[360,640,'malý Android'],[360,780,'Android'],[390,844,'iPhone'],[412,915,'velký Android'],[430,932,'iPhone Pro Max'],[1280,720,'počítač'],[1000,800,'počítač 2']];
+const SIZES=process.env.ONE?[[390,844,'iPhone'],[1280,720,'počítač']]:[[320,568,'iPhone SE'],[360,640,'malý Android'],[360,780,'Android'],[390,844,'iPhone'],[412,915,'velký Android'],[430,932,'iPhone Pro Max'],[1280,720,'počítač'],[1000,800,'počítač 2'],[768,1024,'iPad mini na výšku'],[1024,768,'iPad mini na šířku'],[820,1180,'iPad na výšku'],[1180,820,'iPad na šířku'],[800,1280,'Android tablet na výšku'],[1280,800,'Android tablet na šířku']];
 const res=[];
 const bi=(fs.readFileSync(src,'utf8').match(/function bigItem[^\n]*/)||[''])[0];
 res.push({sz:'zdroj',name:'Ikony bez koleček (bílých/černých podkladů)',pass:bi&&!/ctx\.arc\(/.test(bi),info:''}); const ok=(sz,name,pass,info='')=>res.push({sz,name,pass:!!pass,info});
 (async()=>{const b=await chromium.launch();
-for(const [w,hh,lab] of SIZES){ const mob=w<=600, sz=`${lab} ${w}×${hh}`;
+for(const [w,hh,lab] of SIZES){ const ph=w<=600, mob=ph||/iPad|tablet/.test(lab), sz=`${lab} ${w}×${hh}`;
   const c=await b.newContext({viewport:{width:w,height:hh},isMobile:mob,hasTouch:mob}); const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+tmp); await p.waitForTimeout(500);
   const fits=async(tag)=>{ const r=await p.evaluate(()=>{const cv=document.getElementById('c').getBoundingClientRect(), d=document.documentElement; return {sh:d.scrollHeight,sw:d.scrollWidth,ih:innerHeight,iw:innerWidth,cvB:cv.bottom,cvR:cv.right}}); ok(sz,'Hra se vejde na displej ('+tag+')', (mob?r.sh<=r.ih+1:true)&&r.sw<=r.iw+1&&r.cvB<=r.ih+1, JSON.stringify(r)); };
@@ -22,7 +22,7 @@ for(const [w,hh,lab] of SIZES){ const mob=w<=600, sz=`${lab} ${w}×${hh}`;
   ok(sz,'Hra se rozjede šipkou', s.state==='play', s.state);
   await fits('hraní');
   if(mob){
-    ok(sz,'Políčka dost velká (13 na šířku)', s.NX===13&&s.CELL>=20, `NX=${s.NX} CELL=${s.CELL} NY=${s.NY}`);
+    ok(sz,'Políčka dost velká', (ph?s.NX===13:true)&&s.CELL>=20, `NX=${s.NX} CELL=${s.CELL} NY=${s.NY}`);
     const pad=await p.evaluate(()=>{const g=q=>document.querySelector('.pad '+q).getBoundingClientRect();return {u:g('[data-d=up]'),d:g('[data-d=down]'),l:g('[data-d=left]'),r:g('[data-d=right]'),p:g('#pause'),ih:innerHeight,cv:document.getElementById('c').getBoundingClientRect()}});
     const A=[pad.u,pad.d,pad.l,pad.r], eq=A.every(x=>Math.abs(x.width-pad.u.width)<2&&Math.abs(x.height-pad.u.height)<2);
     ok(sz,'Všechna 4 tlačítka šipek stejně velká', eq, A.map(x=>Math.round(x.width)+'×'+Math.round(x.height)).join(' '));
@@ -65,7 +65,7 @@ for(const [w,hh,lab] of SIZES){ const mob=w<=600, sz=`${lab} ${w}×${hh}`;
   m=await p.evaluate(()=>({full:document.getElementById('msg').classList.contains('full'),st:__T.st().state}));
   ok(sz,'Konec hry přes celé pole', m.full&&m.st==='over', JSON.stringify(m));
   await fits('konec');
-  if(mob){ // zobrazení/skrytí systémových lišt během hry
+  if(ph){ // zobrazení/skrytí systémových lišt během hry
     await p.evaluate(()=>document.querySelector('.replayBtn')?.click()); await p.waitForTimeout(150);
     await p.locator('.pad [data-d=right]').tap(); await p.waitForTimeout(200);
     await p.setViewportSize({width:w,height:hh-60}); await p.waitForTimeout(400); await fits('lišty telefonu se objeví');
@@ -73,6 +73,14 @@ for(const [w,hh,lab] of SIZES){ const mob=w<=600, sz=`${lab} ${w}×${hh}`;
   }
   ok(sz,'Žádné chyby ve hře', errs.length===0, errs.join(' | '));
   await c.close(); }
+// starý iPhone X (iOS 15, bez roundRect) spuštěný z plochy, výška se změří pozdě
+{ const c=await b.newContext({viewport:{width:375,height:812},isMobile:true,hasTouch:true}); const p=await c.newPage(); const e=[]; p.on('pageerror',x=>e.push(x.message));
+  await p.addInitScript(()=>{delete CanvasRenderingContext2D.prototype.roundRect;Object.defineProperty(navigator,'standalone',{get:()=>true});const t0=Date.now();Object.defineProperty(window,'innerHeight',{get:()=>Date.now()-t0<300?400:812});Object.defineProperty(visualViewport,'height',{get:()=>Date.now()-t0<300?400:812});});
+  await p.goto('file://'+tmp); await p.waitForTimeout(2500); await p.evaluate(()=>document.querySelector('#playBtn')?.click()); await p.waitForTimeout(200);
+  await p.locator('.pad [data-d=up]').tap(); await p.waitForTimeout(500);
+  const r=await p.evaluate(()=>({st:__T.st().state,h:document.getElementById('c').getBoundingClientRect().height,pb:document.querySelector('.pad').getBoundingClientRect().bottom}));
+  ok('iPhone X z plochy','Starý iPhone (iOS 15) z plochy: hra jde spustit', e.length===0&&r.st==='play', e.join('|')+' '+r.st);
+  ok('iPhone X z plochy','Starý iPhone z plochy: hra vyplní celou výšku', r.h>400&&r.pb>812-120&&r.pb<=812, JSON.stringify(r)); await c.close(); }
 // ikona z plochy musí otevřít hru, ne návod
 for(const g of ['iphone.html','android.html']){ const c=await b.newContext({viewport:{width:390,height:844},isMobile:true}); const p=await c.newPage();
   await p.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true})});

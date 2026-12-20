@@ -135,14 +135,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </div>
 
 <script>
+/* starší iPhony (iOS < 16) neumí roundRect */
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Array.isArray(r)?(r[0]||0):(+r||0);r=Math.max(0,Math.min(r,Math.abs(w)/2,Math.abs(h)/2));this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this;};}
+</script>
+<script>
 {
 let NY=17, NX=30; let AR={x0:0,y0:0,x1:30,y1:17};
 const outA=(x,y)=>x<AR.x0||y<AR.y0||x>=AR.x1||y>=AR.y1;
 const wrapA=(x,y)=>{const w=AR.x1-AR.x0,h=AR.y1-AR.y0;return {x:AR.x0+((x-AR.x0)%w+w)%w,y:AR.y0+((y-AR.y0)%h+h)%h};};
 function setArena(){const f=1,aw=Math.min(NX,Math.max(9,Math.round(NX*f))),ah=Math.min(NY,Math.max(9,Math.round(NY*f))),x0=(NX-aw)>>1,y0=(NY-ah)>>1;AR={x0,y0,x1:x0+aw,y1:y0+ah};}
 const narrow=()=>window.innerWidth<700;
-const VH=()=>(window.visualViewport&&visualViewport.height)||window.innerHeight;
-function calcNY(nx){ if(window.innerWidth>600) return 17; const c=Math.floor(availW()/nx), rest=cv&&cv.offsetHeight?$('shell').getBoundingClientRect().height-cv.getBoundingClientRect().height+12:250; const rs=getComputedStyle(document.documentElement), pad=(parseFloat(rs.paddingTop)||0)+(parseFloat(rs.paddingBottom)||0)+(parseFloat(getComputedStyle(document.body).paddingTop)||0)+(parseFloat(getComputedStyle(document.body).paddingBottom)||0); return Math.max(9,Math.min(24,Math.floor((VH()-rest-pad)/c))); }
+const VH=()=>{ let h=Math.max((window.visualViewport&&visualViewport.height)||0, window.innerHeight||0, document.documentElement.clientHeight||0); const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches; if(sa&&screen.height&&h<screen.height*.85&&window.innerWidth<=600) h=screen.height; return h; };
+const tabP=()=>window.innerWidth>600&&touch&&window.innerHeight>window.innerWidth*1.1;
+const gridNX=()=>window.innerWidth<=600?13:tabP()?20:availW()<700?17:30;
+function calcNY(nx){ if(window.innerWidth>600&&!tabP()) return 17; const c=Math.floor(availW()/nx), rest=cv&&cv.offsetHeight?$('shell').getBoundingClientRect().height-cv.getBoundingClientRect().height+12:250; const rs=getComputedStyle(document.documentElement), pad=(parseFloat(rs.paddingTop)||0)+(parseFloat(rs.paddingBottom)||0)+(parseFloat(getComputedStyle(document.body).paddingTop)||0)+(parseFloat(getComputedStyle(document.body).paddingBottom)||0); return Math.max(9,Math.min(tabP()?34:24,Math.floor((VH()-rest-pad)/c))); }
 const availW=()=>Math.min(window.innerWidth,document.documentElement.clientWidth||9999)-(window.innerWidth<=600?14:66);
 const touch=matchMedia('(pointer:coarse)').matches;
 function togTop(o){const l=document.querySelector('.top10');o=o??!l.classList.contains('open');l.classList.toggle('open',o);$('topBtn').setAttribute('aria-expanded',o);if(o)togLeg(false);}
@@ -600,8 +606,8 @@ function sBleh(){ tone(784,.15,'triangle',.17);tone(523,.3,'triangle',.17,0,.08)
 let rockAt=0,level=1,wrap=0,wrapNext=100,revives=0,bleh=null,babies=[],snake,dir,queue,food,score,state,timer,speed,grow,items,rocks,enemies=[],eff,nextRock,tick,note,tunnels=[];
 
 function size(){
-  if(snake&&state==='ready'&&score===0&&window.innerWidth<=600&&calcNY(13)!==NY){ reset(); return; }
-  let reserve=narrow()?280:140; if(window.innerWidth<=600&&cv.offsetHeight){ const sh=$('shell').getBoundingClientRect().height-cv.getBoundingClientRect().height; if(sh>50) reserve=sh+8; }
+  if(snake&&state==='ready'&&score===0&&(window.innerWidth<=600||touch)&&(gridNX()!==NX||calcNY(NX)!==NY)){ reset(); return; }
+  let reserve=narrow()?280:140; if((window.innerWidth<=600||touch)&&cv.offsetHeight){ const sh=$('shell').getBoundingClientRect().height-cv.getBoundingClientRect().height; if(sh>50) reserve=sh+(window.innerWidth>600?40:8); }
   CELL=window.innerWidth<=600?Math.max(9,Math.min(80,Math.floor(availW()/NX),cv.offsetHeight?Math.floor((VH()-reserve-4-(parseFloat(getComputedStyle(document.documentElement).paddingTop)||0)-(parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0)-(parseFloat(getComputedStyle(document.body).paddingTop)||0)-(parseFloat(getComputedStyle(document.body).paddingBottom)||0))/NY):80)):Math.max(9,Math.min(80,Math.floor(availW()/NX),Math.floor(Math.max(200,VH()-reserve)/NY)));
   const SW=NX*CELL, SH=NY*CELL, dpr=window.devicePixelRatio||1;
   cv.width=SW*dpr; cv.height=SH*dpr; cv.style.width=SW+'px'; cv.style.height=SH+'px';
@@ -611,7 +617,7 @@ function size(){
 }
 
 function reset(){
-  const nx=window.innerWidth<=600?13:availW()<700?17:30; const ny=calcNY(nx); if(nx!==NX||ny!==NY){ NX=nx; NY=ny; if(snake) setTimeout(size); }
+  const nx=gridNX(); const ny=calcNY(nx); if(nx!==NX||ny!==NY){ NX=nx; NY=ny; if(snake) setTimeout(size); }
   const m=NY/3|0, mx=NX/2|0;
   snake=[{x:mx+1,y:m},{x:mx,y:m},{x:mx-1,y:m},{x:mx-2,y:m}];
   dir='right'; queue=[]; score=0; speed=lvlSpeed(1); state='ready'; lastNew=-1;
@@ -1064,6 +1070,7 @@ cv.addEventListener('pointerup',e=>{
 });
 const ro=new ResizeObserver(()=>size()); ro.observe(document.documentElement); addEventListener('resize',()=>size()); if(window.visualViewport) visualViewport.addEventListener('resize',()=>size());
 markSpeed(); markSound(); updCoins(); reset(); size(); setTimeout(showSkin,50);
+[120,400,900,1800,3500].forEach(t=>setTimeout(()=>size(),t)); addEventListener('pageshow',()=>size()); addEventListener('orientationchange',()=>setTimeout(size,300)); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(size,200); });
 }
 </script>
 
