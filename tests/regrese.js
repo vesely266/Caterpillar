@@ -13,6 +13,7 @@ res.push({sz:'zdroj',name:'iPhone (iOS 16): kód hry není v holém bloku { } (S
 res.push({sz:'zdroj',name:'Délka kol 24,24,26,24,25,25,28,28,31,31',pass:/const GOALS=\[24,24,26,24,25,25,28,28,31,31\]/.test(fs.readFileSync(src,'utf8')),info:''});
 res.push({sz:'zdroj',name:'Ubírání článků klesá kolo od kola',pass:/lossF=Math\.max\(\.1,\.5-\.05\*\(level-1\)\)/.test(fs.readFileSync(src,'utf8')),info:''});
 res.push({sz:'zdroj',name:'Zvuky úvodu, kola a konce jsou ve hře',pass:/const SFX_SRC=\{intro:'[A-Za-z0-9+/]{1000}/.test(fs.readFileSync(src,'utf8'))&&/playSfx\('lvl'\)/.test(fs.readFileSync(src,'utf8'))&&/playSfx\('over'\)/.test(fs.readFileSync(src,'utf8')),info:''});
+res.push({sz:'zdroj',name:'Texty bez barevného posunutého (glitch) stínu',pass:!/text-shadow:[^;}]*-?\dpx 0 0 #/.test(fs.readFileSync(src,'utf8')),info:''});
 res.push({sz:'zdroj',name:'Ozdoby na článcích hadů zapnuté',pass:/let EXTRAS_ON=true/.test(fs.readFileSync(src,'utf8')),info:''});
 res.push({sz:'zdroj',name:'Ikony bez koleček (bílých/černých podkladů)',pass:bi&&!/ctx\.arc\(/.test(bi),info:''}); const ok=(sz,name,pass,info='')=>res.push({sz,name,pass:!!pass,info});
 (async()=>{const b=await chromium.launch();

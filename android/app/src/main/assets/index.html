@@ -28,7 +28,7 @@
 @keyframes inOut{to{opacity:0;transform:scale(1.15);visibility:hidden}}
 /* konec hry */
 .msg.full.boom{animation:shk .45s linear}
-.msg.full.boom strong{animation:slam .55s cubic-bezier(.2,1.6,.4,1) both;color:#ff3d5a;text-shadow:0 0 18px #ff3d5aaa,2px 0 0 #3de8ff,-2px 0 0 #ff3dc8}
+.msg.full.boom strong{animation:slam .55s cubic-bezier(.2,1.6,.4,1) both;color:#ff3d5a;text-shadow:0 0 18px #ff3d5aaa}
 .msg.full.boom .box>*:not(strong){animation:fadeUp .5s ease-out .35s both}
 .msg.full.boom::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 40%,#ff1a3a55 100%);animation:vig 1.6s ease-in-out infinite}
 @keyframes shk{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,3px)}}
@@ -178,7 +178,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </div>
 </div>
 
-<div id="verTag" style="position:fixed;left:6px;bottom:calc(2px + env(safe-area-inset-bottom,0px));font:10px Arial,sans-serif;color:#ffffff55;z-index:5;pointer-events:none">verze 20.12. 20:00</div>
+<div id="verTag" style="position:fixed;left:6px;bottom:calc(2px + env(safe-area-inset-bottom,0px));font:10px Arial,sans-serif;color:#ffffff55;z-index:5;pointer-events:none">verze 20.12. 20:05</div>
 <script>
 /* chyby ukázat na obrazovce, ať je vidět, proč hra nejede */
 window.onerror=function(m,src,l,c){ if(!l||/^Script error\.?$/i.test(String(m).trim())) return true; try{ var d=document.getElementById('errBox'); if(!d){ d=document.createElement('div'); d.id='errBox'; d.style.cssText='position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:999;background:#e8102e;color:#fff;font:13px/1.35 Arial,sans-serif;padding:10px;border-radius:10px;white-space:pre-wrap'; document.body.appendChild(d); d.onclick=function(){d.remove()}; } clearTimeout(window.__errT); window.__errT=setTimeout(function(){ d.remove(); },8000); d.textContent='Chyba ve hře (pošli prosím foto): '+m+' ['+l+':'+c+'] · '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,80); }catch(e){} };
