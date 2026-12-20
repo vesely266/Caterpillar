@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'), fs=require('fs'), path=require('path'), os=require('os');
 const src=path.resolve(process.argv[2]||path.join(__dirname,'..','android/app/src/main/assets/index.html'));
 let h=fs.readFileSync(src,'utf8');
-const hook="window.__T={st:()=>({state,NX,NY,CELL,level,len:snake.length,head:snake[0],dir,q:queue.slice()}),die:w=>die(w),over:()=>over('Konec hry','Test'),coins:v=>{silver=v;updCoins()},lvl:()=>{prog=goal();levelUp()},turn:d=>turn(d),pause:()=>togglePause&&togglePause()};function die(why){";
+const hook="window.__T={st:()=>({state,NX,NY,CELL,level,len:snake.length,head:snake[0],dir,q:queue.slice()}),die:w=>die(w),over:()=>over('Konec hry','Test'),coins:v=>{silver=v;updCoins()},lvl:()=>{prog=goal();levelUp()},turn:d=>turn(d),pause:()=>togglePause&&togglePause(),x:s=>eval(s)};function die(why){";
 if(!h.includes('function die(why){')) throw 'hook';
 h=h.replace('function die(why){',hook);
 const tmp=path.join(os.tmpdir(),'cat-test.html'); fs.writeFileSync(tmp,h);
@@ -108,9 +108,60 @@ for(const g of ['iphone.html','android.html']){ const c=await b.newContext({view
   await p.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true})});
   await p.goto('file://'+path.join(__dirname,'..',g)).catch(()=>{}); await p.waitForTimeout(500);
   const u=p.url(); ok('ikona z plochy',`${g}: ikona na ploše spustí hru`, /\/(index\.html)?$/.test(u)&&!u.includes(g), u); await c.close(); }
+
+// --- kontroly z posudku v37 ---
+{ const SRCT=fs.readFileSync(src,'utf8'), ROOT=path.join(__dirname,'..');
+  ok('zdroj','Sestavení: build.py bez absolutních cest do složek autora', !/\/home\//.test(fs.readFileSync(path.join(ROOT,'build.py'),'utf8')));
+  const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
+  ok('zdroj','Offline: service worker uloží úvodní stránku už při instalaci', /addEventListener\('install'[^\n]*addAll/.test(sw)&&/'\.\/'/.test(sw));
+  ok('zdroj','Offline: maže jen vlastní staré cache (prefix caterpillar-)', /startsWith\(P\)/.test(sw));
+  const web=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'), iR=web.indexOf("serviceWorker.register"), iS=web.indexOf("if(standalone)return");
+  ok('zdroj','Offline: service worker se registruje i při spuštění z ikony', iR>0&&iS>0&&iR<iS);
+  ok('zdroj','Návod Android bez výzvy k obejití Play Protect', !/Přesto nainstalovat/.test(fs.readFileSync(path.join(ROOT,'android.html'),'utf8')));
+  const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}); const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('file://'+tmp); await p.waitForTimeout(500);
+  // oživení: tunel s výstupem do těla není bezpečný směr
+  const r=await p.evaluate(()=>__T.x(`rocks=[];enemies=[];wrap=0;tunnels=[{x:6,y:5},{x:4,y:6}];const sn=[{x:5,y:5},{x:4,y:5},{x:3,y:5},{x:3,y:6},{x:4,y:6},{x:5,y:6},{x:6,y:6}];const d=safeDirs(sn,'right');tunnels=[];d`));
+  ok('oživení','Oživení: nenabídne směr do tunelu, jehož výstup blokuje tělo', !r.includes('right'), r.join(','));
+  const r2=await p.evaluate(()=>__T.x(`rocks=[];enemies=[];wrap=0;tunnels=[{x:6,y:5},{x:8,y:2}];const sn=[{x:5,y:5},{x:4,y:5},{x:3,y:5}];const d=safeDirs(sn,'right');tunnels=[];d`));
+  ok('oživení','Oživení: volný tunel zůstává bezpečný směr', r2.includes('right'), r2.join(','));
+  // nové kolo: pokyny během svlékání se zahodí
+  await p.evaluate(()=>document.querySelector('#playBtn')?.click()); await p.waitForTimeout(200);
+  await p.locator('.pad [data-d=right]').tap(); await p.waitForTimeout(400);
+  await p.evaluate(()=>{__T.x('snake=snake.concat(Array.from({length:10},()=>({x:snake[snake.length-1].x,y:snake[snake.length-1].y})))');__T.lvl();}); await p.waitForTimeout(250);
+  const sh=await p.evaluate(()=>{__T.turn('down');__T.turn('left');return __T.st()});
+  ok('nové kolo','Nové kolo: během svlékání se směry nepřijímají', sh.state==='shed'&&sh.q.length===0, sh.state+' q='+sh.q.join(','));
+  await p.waitForTimeout(4500); let s=await p.evaluate(()=>__T.st());
+  ok('nové kolo','Nové kolo: fronta pokynů je před startem prázdná', s.level===2&&s.state==='pause'&&s.q.length===0, s.state+' q='+s.q.join(','));
+  const d0=s.dir, nd=(d0==='left'||d0==='right')?'up':'left';
+  await p.locator('.pad [data-d='+nd+']').tap(); await p.waitForTimeout(700); s=await p.evaluate(()=>__T.st());
+  ok('nové kolo','Nové kolo: rozjezd určí první nová volba hráče', s.dir===nd, 'směr '+s.dir);
+  // legenda a top 10 během hry na mobilu
+  for(const [btn,sel,name] of [['#legBtn','#legend','Legenda'],['#topBtn','.top10','Top 10']]){
+    const vis=await p.evaluate(([btn,sel])=>{document.querySelector(btn).click(); const e=document.querySelector(sel), r=e.getBoundingClientRect(); return {d:getComputedStyle(e).display,h:r.height,st:__T.st().state}},[btn,sel]);
+    ok('menu',name+': během mobilní hry se zobrazí a hra stojí', vis.d!=='none'&&vis.h>50&&vis.st!=='play', JSON.stringify(vis));
+    await p.evaluate(([btn,sel])=>{document.querySelector(btn).click();},[btn,sel]); await p.waitForTimeout(100);
+    const cl=await p.evaluate(sel=>getComputedStyle(document.querySelector(sel)).display,sel);
+    ok('menu',name+': jde zavřít', cl==='none', cl);
+  }
+  ok('menu','Bez chyb na stránce (kontroly z posudku)', !errs.length, errs.join(' | '));
+  await c.close();
+  // instalační lišta na webu nesmí překrýt ovládání během hry
+  for(const [w,hh] of [[320,568],[360,640],[375,667],[390,844],[412,915]]){
+    const c=await b.newContext({viewport:{width:w,height:hh},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'}); const p=await c.newPage();
+    await p.goto('file://'+path.join(ROOT,'index.html')); await p.waitForTimeout(400);
+    await p.waitForTimeout(2800);
+    const hit0=await p.evaluate(()=>{const e=document.querySelector('.pad [data-d=right]'),r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e===t||e.contains(t)});
+    ok(`web ${w}×${hh}`,'Web: instalační lišta na startu nezakrývá šipky', hit0);
+    await p.locator('.pad [data-d=right]').tap(); await p.waitForTimeout(3000);
+    const st=await p.evaluate(()=>__T?1:0).catch(()=>0);
+    const hit=await p.evaluate(()=>{const ids=['#pause','.pad [data-d=down]','.pad [data-d=up]','.pad [data-d=left]','.pad [data-d=right]'];return ids.map(q=>{const e=document.querySelector(q),r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e===t||e.contains(t)?'':q}).filter(Boolean)});
+    ok(`web ${w}×${hh}`,'Web: instalační lišta během hry nepřekrývá pauzu ani šipky', !hit.length, hit.join(','));
+    await c.close(); }
+}
 await b.close();
 const bad=res.filter(r=>!r.pass), names=[...new Set(res.map(r=>r.name))];
 let md='# Kontrola Caterpillar\n\n'+(bad.length?`❌ ${bad.length} z ${res.length} kontrol neprošlo\n\n`:`✅ Všech ${res.length} kontrol prošlo na ${SIZES.length} velikostech\n\n`);
 md+='| Kontrola | Výsledek |\n|---|---|\n'+names.map(n=>{const r=res.filter(x=>x.name===n),f=r.filter(x=>!x.pass);return `| ${n} | ${f.length?'❌ '+f.map(x=>x.sz+(x.info?' ('+x.info+')':'')).join('; '):'✅ '+r.length+'×'}|`}).join('\n')+'\n';
-console.log(md); fs.writeFileSync(path.join(os.tmpdir(),'kontrola.md'),md); process.exit(bad.length?1:0);
+const ver=(fs.readFileSync(src,'utf8').match(/verze \d+\.\d+\. \d+:\d+/)||['?'])[0]; md=md.replace('# Kontrola Caterpillar\n','# Kontrola Caterpillar ('+ver+')\n'); console.log(md); fs.writeFileSync(path.join(__dirname,'kontrola.md'),md); process.exit(bad.length?1:0);
 })();

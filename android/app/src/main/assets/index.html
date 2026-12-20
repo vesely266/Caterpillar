@@ -130,7 +130,7 @@ tr.new td{color:#ff7ad9}
 @media(hover:hover) and (pointer:fine){html:not(.devm) .ctrl{display:none}html:not(.devm) #devBtn{display:inline-block}html #x10Btn{display:inline-block}}#devBtn,#x10Btn{display:none}#x10Btn[aria-pressed=true]{background:linear-gradient(#ffe14d,#c9900c);color:#000;text-shadow:none}
 .devwrap{position:fixed;inset:0;z-index:80;background:#000c;display:flex;align-items:center;justify-content:center;gap:16px}.devwrap iframe{width:412px;height:860px;max-height:96vh;border:3px solid #3de8ff;border-radius:28px;background:#000}
 body.focus{overscroll-behavior:none}
-body.focus #bgs,body.focus .skname,body.focus .picker,body.focus .legend,body.focus .top10,body.focus .hint{display:none}
+body.focus #bgs,body.focus .skname,body.focus .picker,body.focus .legend:not(.open),body.focus .top10:not(.open),body.focus .hint{display:none}
 body.focus .row{flex-wrap:nowrap}body.focus h1{font-size:20px}body.focus .scores b{font-size:18px}
 .pad{grid-template-columns:42px repeat(3,min(23vw,108px)) 42px;grid-template-rows:repeat(4,44px);gap:3px;padding:0;border-radius:0;background:none;box-shadow:none}.pad button{font-size:28px}.pad [data-d=up]{grid-area:1/3/3/4}.pad [data-d=down]{grid-area:3/3/5/4}.pad [data-d=left]{grid-area:2/2/4/3}.pad [data-d=right]{grid-area:2/4/4/5}.pad #pause{grid-area:4/5;border-radius:12px;font-size:9px}
 #status{display:none}
@@ -140,6 +140,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .menu{display:contents}#menuBtn{display:none}@media(max-width:600px){.row{position:relative}.logo span{width:22px;height:22px;font-size:21px;margin-left:-4px}#menuBtn{display:inline-block;font-size:20px;padding:2px 12px}#quitBtn{padding:4px 10px;font-size:16px}.menu{display:none;position:absolute;z-index:50;top:calc(100% + 6px);right:0;flex-direction:column;align-items:stretch;gap:8px;padding:10px;min-width:180px;background:#14102e;border:2px solid #3de8ff;border-radius:14px;box-shadow:0 8px 30px #000c,0 0 14px #3de8ff66}.menu.open{display:flex}.menu button{font-size:15px;padding:10px 14px;text-align:left;display:flex;align-items:center;gap:10px}.menu #fsBtn::after{content:'Celá obrazovka'}.menu #sound[aria-pressed=true]::after{content:'Zvuk zapnutý'}.menu #sound[aria-pressed=false]::after{content:'Zvuk vypnutý'}.menu #again[hidden]{display:none}}
 *{-webkit-tap-highlight-color:transparent}button:focus{outline:none}button:focus-visible{outline:2px solid #3de8ff;outline-offset:2px}
 .hud{flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden;justify-content:space-between;gap:0 6px!important;font-size:13px!important;line-height:1}.hud>span{display:inline-flex;align-items:center;gap:3px;flex:none}.hud i{font-style:normal;font-size:.95em}.hud i.ci{width:13px;height:13px;border-width:1.5px}.hud b{font-size:1.05em}#status{display:none}
+@media(min-width:601px) and (orientation:landscape) and (max-height:900px) and (pointer:coarse){body{padding-top:4px;padding-bottom:4px}.shell{padding:8px 12px 10px;gap:8px}}
 @media(max-width:350px){.hud{font-size:11.5px!important;gap:0 3px!important;padding:3px 5px!important}.hud>span{gap:2px}}
 </style>
 
@@ -179,7 +180,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </div>
 </div>
 
-<div id="verTag" style="position:fixed;left:6px;bottom:calc(2px + env(safe-area-inset-bottom,0px));font:10px Arial,sans-serif;color:#ffffff55;z-index:5;pointer-events:none">verze 20.12. 20:15</div>
+<div id="verTag" style="position:fixed;left:6px;bottom:calc(2px + env(safe-area-inset-bottom,0px));font:10px Arial,sans-serif;color:#ffffff55;z-index:5;pointer-events:none">verze 20.12. 22:30</div>
 <script>
 /* chyby ukázat na obrazovce, ať je vidět, proč hra nejede */
 window.onerror=function(m,src,l,c){ if(!l||/^Script error\.?$/i.test(String(m).trim())) return true; try{ var d=document.getElementById('errBox'); if(!d){ d=document.createElement('div'); d.id='errBox'; d.style.cssText='position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:999;background:#e8102e;color:#fff;font:13px/1.35 Arial,sans-serif;padding:10px;border-radius:10px;white-space:pre-wrap'; document.body.appendChild(d); d.onclick=function(){d.remove()}; } clearTimeout(window.__errT); window.__errT=setTimeout(function(){ d.remove(); },8000); d.textContent='Chyba ve hře (pošli prosím foto): '+m+' ['+l+':'+c+'] · '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,80); }catch(e){} };
@@ -206,7 +207,7 @@ function goFS(){const d=document.documentElement;try{if(!document.fullscreenElem
 function togSetup(o){$('setup').classList.toggle('open',o);if(o){togLeg(false);togTop(false);}}
 function newGame(){ reset(); togSetup(true); }
 function togLeg(o){const l=$('legend');o=o??!l.classList.contains('open');l.classList.toggle('open',o);$('legBtn').setAttribute('aria-expanded',o);}
-function setFocus(on){ const was=document.body.classList.contains('focus'); on=on&&narrow(); if(on===was) return; document.body.classList.toggle('focus',on); size(); if(on) window.scrollTo(0,0); }
+function setFocus(on){ document.body.classList.toggle('ingame',!!on); const was=document.body.classList.contains('focus'); on=on&&narrow(); if(on===was) return; document.body.classList.toggle('focus',on); size(); if(on) window.scrollTo(0,0); }
 let CELL=80;
 const cv=document.getElementById('c');
 let ctx=cv.getContext('2d');
@@ -670,7 +671,7 @@ let rockAt=0,level=1,wrap=0,wrapNext=100,revives=0,bleh=null,babies=[],snake,dir
 
 function size(){
   if(snake&&state==='ready'&&score===0&&(window.innerWidth<=600||touch)&&(gridNX()!==NX||calcNY(NX)!==NY)){ reset(); return; }
-  let reserve=narrow()?280:140; if((window.innerWidth<=600||touch)&&cv.offsetHeight){ const sh=$('shell').getBoundingClientRect().height-cv.getBoundingClientRect().height; if(sh>50) reserve=sh+(window.innerWidth>600?40:8); }
+  let reserve=narrow()?280:140; if((window.innerWidth<=600||touch)&&cv.offsetHeight){ const sh=$('shell').getBoundingClientRect().height-cv.getBoundingClientRect().height; if(sh>50) reserve=sh+(window.innerWidth>600?(window.innerWidth>window.innerHeight?20:40):8); }
   CELL=window.innerWidth<=600?Math.max(9,Math.min(80,Math.floor(availW()/NX),cv.offsetHeight?Math.floor((VH()-reserve-4-(parseFloat(getComputedStyle(document.documentElement).paddingTop)||0)-(parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0)-(parseFloat(getComputedStyle(document.body).paddingTop)||0)-(parseFloat(getComputedStyle(document.body).paddingBottom)||0))/NY):80)):Math.max(9,Math.min(80,Math.floor(availW()/NX),Math.floor(Math.max(200,VH()-reserve)/NY)));
   const SW=NX*CELL, SH=NY*CELL, dpr=window.devicePixelRatio||1;
   cv.width=SW*dpr; cv.height=SH*dpr; cv.style.width=SW+'px'; cv.style.height=SH+'px';
@@ -738,7 +739,7 @@ function status(){
 }
 
 function turn(d){
-  if(state==='over'||state==='dead'||state==='win') return;
+  if(state==='over'||state==='dead'||state==='win'||state==='shed') return;
   audio();
   const last=queue.length?queue[queue.length-1]:dir;
   const [ax,ay]=DIRS[last],[bx,by]=DIRS[d];
@@ -797,7 +798,7 @@ function levelUp(){
   // ubírání klesá kolo od kola: 1→2 ztratí 50 %, každé další kolo o 5 % méně (9→10 jen 10 %)
   const lossF=Math.max(.1,.5-.05*(level-1)), keep=Math.max(3,Math.min(snake.length,snake.length-Math.floor(snake.length*lossF)));
   const fin=()=>{
-    level++; prog=0; showProg(); setArena(); if(level>=4&&!tunnels.length) addTunnels();
+    level++; prog=0; queue=[]; showProg(); setArena(); if(level>=4&&!tunnels.length) addTunnels();
     rocks=rocks.filter(r=>r.ttl==null); $('level').textContent=level; speed=lvlSpeed(level);
     lvlFx={n:level,t0:Date.now()}; if(!playSfx('lvl')) sMagic(); state='pause'; draw();
     clearInterval(window.__lvI); window.__lvI=setInterval(()=>{ if(lvlFx&&state==='pause') draw(); },50);
@@ -809,7 +810,7 @@ function levelUp(){
 let sheds=[], hist=[], reviveDirs=null, wrapMark=null, pendRocks=null;
 function safeDirs(sn,d0){
   const blocked=(x,y)=>rocks.some(r=>r.x===x&&r.y===y)||enemies.some(e=>e.x===x&&e.y===y);
-  const nxt=(h,d)=>{ let x=h.x+DIRS[d][0], y=h.y+DIRS[d][1]; if(outA(x,y)){ if(!(wrap>0)) return null; ({x,y}=wrapA(x,y)); } return {x,y}; };
+  const nxt=(h,d)=>{ let x=h.x+DIRS[d][0], y=h.y+DIRS[d][1]; const ti=tunnels.findIndex(t=>t.x===x&&t.y===y); if(ti>=0&&tunnels[ti^1]){ x=tunnels[ti^1].x; y=tunnels[ti^1].y; } if(outA(x,y)){ if(!(wrap>0)) return null; ({x,y}=wrapA(x,y)); } return {x,y}; };
   const go=(body,d,depth)=>{ if(depth===0) return true;
     for(const k of Object.keys(DIRS)){ const [a,b]=DIRS[k],[c,e]=DIRS[d]; if(a+c===0&&b+e===0) continue; const n=nxt(body[0],k); if(!n||blocked(n.x,n.y)) continue;
       const rest=body.slice(0,-1); if(rest.some(p=>p.x===n.x&&p.y===n.y)) continue; if(go([n,...rest],k,depth-1)) return true; }

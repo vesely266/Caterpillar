@@ -6,7 +6,25 @@ on:
 permissions:
   contents: write
 jobs:
+  testy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Playwright (zamčená verze z package.json)
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Regresní a doplňkové kontroly
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kontrola
+          path: tests/kontrola.md
   apk:
+    needs: testy
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +57,16 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk Caterpillar.apk
           cp android/app/build/outputs/bundle/release/app-release.aab Caterpillar.aab
+      - name: Bez stálého podpisu jen jako artefakt (ne veřejné vydání)
+        if: ${{ env.ANDROID_KEYSTORE_FILE == '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Caterpillar-nepodepsano
+          path: |
+            Caterpillar.apk
+            Caterpillar.aab
       - uses: softprops/action-gh-release@v2
+        if: ${{ env.ANDROID_KEYSTORE_FILE != '' }}
         with:
           tag_name: v${{ github.run_number }}
           name: Caterpillar ${{ github.run_number }}
