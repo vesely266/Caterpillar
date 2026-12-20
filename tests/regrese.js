@@ -89,6 +89,14 @@ for(const [w,hh,lab] of SIZES){ const ph=w<=600, mob=ph||/iPad|tablet/.test(lab)
 { const c=await b.newContext(); const p=await c.newPage(); await p.goto('file://'+tmp); await p.waitForTimeout(300);
   const r=await p.evaluate(()=>{window.onerror('Script error.','',0,0);return !document.getElementById('errBox')});
   ok('chybové hlášky','Neškodná hláška „Script error.“ se nezobrazí', r); await c.close(); }
+// Ukončit na úvodní obrazovce nesmí nechat hráče uvíznout
+{ const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}); const p=await c.newPage(); await p.goto('file://'+tmp); await p.waitForTimeout(400);
+  await p.evaluate(()=>{document.getElementById('intro')?.remove(); document.getElementById('quitBtn').click()}); await p.waitForTimeout(300);
+  const r=await p.evaluate(()=>({bye:!!document.querySelector('.bye'),setup:document.getElementById('setup').classList.contains('open')}));
+  ok('ukončení','Ukončit vede zpět na úvodní obrazovku (žádné „zavři okno“)', !r.bye&&r.setup, JSON.stringify(r)); await c.close(); }
+// nástup hry zmizí a nepřekáží
+{ const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}); const p=await c.newPage(); await p.goto('file://'+tmp); await p.waitForTimeout(4000);
+  ok('nástup','Úvodní animace sama zmizí', await p.evaluate(()=>!document.getElementById('intro'))); await c.close(); }
 // ikona z plochy musí otevřít hru, ne návod
 for(const g of ['iphone.html','android.html']){ const c=await b.newContext({viewport:{width:390,height:844},isMobile:true}); const p=await c.newPage();
   await p.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true})});

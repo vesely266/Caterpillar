@@ -7,6 +7,7 @@ import android.view.WindowManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -23,10 +24,16 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
         web.setWebViewClient(new WebViewClient());
+        web.addJavascriptInterface(new Bridge(), "CaterpillarApp");
         setContentView(web);
         hideBars();
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/index.html");
+    }
+
+    public class Bridge {
+        @JavascriptInterface
+        public void quit() { runOnUiThread(() -> finishAndRemoveTask()); }
     }
 
     private void hideBars() {

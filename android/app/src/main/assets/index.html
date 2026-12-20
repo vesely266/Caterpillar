@@ -1,4 +1,42 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* logo B – obrněný */
+.logo2{display:flex;align-items:center;margin:0;line-height:1}
+.logo2 .sgs{display:flex}
+.logo2 .sg{width:23px;height:29px;margin-left:-5px;border-radius:8px;background:linear-gradient(180deg,#3a4256,#151922);border:2px solid #3de8ff;box-shadow:0 0 7px #3de8ff88,inset 0 3px 0 #ffffff22;display:flex;align-items:center;justify-content:center;font:16px/1 'Russo One',Arial,sans-serif;color:#c9f6ff;text-shadow:0 0 6px #3de8ff;animation:sgw 2.4s ease-in-out infinite;animation-delay:var(--d)}
+.logo2 .sg:first-child{margin-left:0}
+.logo2 .hd2{width:38px;height:40px;margin-left:-5px;filter:drop-shadow(0 0 5px #3de8ff);animation:sgw 2.4s ease-in-out infinite;animation-delay:1s}
+.logo2 .ey{animation:eyb 4s infinite}
+@keyframes sgw{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes eyb{0%,92%,100%{opacity:1}95%{opacity:.15}}
+@media(max-width:600px){.logo2 .sg{width:17px;height:22px;margin-left:-4px;border-radius:6px;font-size:12px;border-width:1.5px}.logo2 .hd2{width:28px;height:30px;margin-left:-4px}}
+@media(max-width:360px){.logo2 .sg{width:15px;height:20px;font-size:11px}.logo2 .hd2{width:25px;height:27px}}
+/* nástup hry */
+#intro{position:fixed;inset:0;z-index:80;pointer-events:none;background:radial-gradient(circle at 50% 45%,#1a1450 0,#07060f 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:hidden;animation:inOut .6s ease-in 2.9s forwards}
+#intro .big{display:flex;align-items:center;transform:scale(var(--s,1.8))}
+#intro .big .sg{opacity:0;animation:segIn .45s cubic-bezier(.2,1.6,.4,1) forwards,sgw 2.4s ease-in-out infinite;animation-delay:calc(var(--d)*1.4 + .2s),calc(var(--d)*1.4 + .7s)}
+#intro .big .hd2{opacity:0;animation:headIn .55s cubic-bezier(.2,1.8,.4,1) 1.75s forwards}
+#intro .big .ey{animation:eyeFl .9s ease-out 2.2s both}
+#intro .sub{font:15px 'Russo One',Arial,sans-serif;color:#b6f03c;letter-spacing:4px;opacity:0;text-shadow:0 0 10px #b6f03c;animation:subIn .5s ease-out 2.25s forwards}
+#intro .scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#3de8ff,transparent);box-shadow:0 0 18px #3de8ff;top:-5%;animation:scan 1.8s linear .1s 2}
+#intro .ring{position:absolute;width:40px;height:40px;border-radius:50%;border:3px solid #3de8ff;opacity:0;animation:ring 1s ease-out 2.15s}
+@keyframes segIn{0%{opacity:0;transform:translateX(-60vw) rotate(-30deg)}100%{opacity:1;transform:none}}
+@keyframes headIn{0%{opacity:0;transform:scale(3) rotate(25deg)}100%{opacity:1;transform:none}}
+@keyframes eyeFl{0%{fill:#fff;filter:drop-shadow(0 0 0 #b6f03c)}40%{fill:#fff;filter:drop-shadow(0 0 12px #b6f03c)}100%{fill:#b6f03c}}
+@keyframes subIn{0%{opacity:0;transform:translateY(12px);letter-spacing:14px}100%{opacity:1;transform:none;letter-spacing:4px}}
+@keyframes scan{0%{top:-5%}100%{top:105%}}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(14)}}
+@keyframes inOut{to{opacity:0;transform:scale(1.15);visibility:hidden}}
+/* konec hry */
+.msg.full.boom{animation:shk .45s linear}
+.msg.full.boom strong{animation:slam .55s cubic-bezier(.2,1.6,.4,1) both;color:#ff3d5a;text-shadow:0 0 18px #ff3d5aaa,2px 0 0 #3de8ff,-2px 0 0 #ff3dc8}
+.msg.full.boom .box>*:not(strong){animation:fadeUp .5s ease-out .35s both}
+.msg.full.boom::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 40%,#ff1a3a55 100%);animation:vig 1.6s ease-in-out infinite}
+@keyframes shk{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,3px)}}
+@keyframes slam{0%{opacity:0;transform:scale(3.2)}100%{opacity:1;transform:none}}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+@keyframes vig{0%,100%{opacity:.6}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
+</style></head><body><div id="intro" aria-hidden="true"><div class="scan"></div><div class="ring"></div><div class="big logo2"><span class="sgs" style="display:flex"><span class="sg" style="--d:0.00s">C</span><span class="sg" style="--d:0.09s">A</span><span class="sg" style="--d:0.18s">T</span><span class="sg" style="--d:0.27s">E</span><span class="sg" style="--d:0.36s">R</span><span class="sg" style="--d:0.45s">P</span><span class="sg" style="--d:0.54s">I</span><span class="sg" style="--d:0.63s">L</span><span class="sg" style="--d:0.72s">L</span><span class="sg" style="--d:0.81s">A</span><span class="sg" style="--d:0.90s">R</span></span><svg class="hd2" viewBox="0 0 42 44" aria-hidden="true"><path d="M12 10 L6 1 M28 10 L34 1" stroke="#3de8ff" stroke-width="2.6" stroke-linecap="round"/><path d="M4 23 L10 9 L32 9 L38 23 L30 37 L12 37Z" fill="#1b2130" stroke="#3de8ff" stroke-width="2.4"/><path class="ey" d="M11 19 L18 22 L11 25Z M31 19 L24 22 L31 25Z" fill="#b6f03c"/></svg></div><div class="sub">PŘIPRAV SE</div></div>
 <title>Hra Had</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -100,7 +138,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 <div class="shell" id="shell">
   <div class="row">
-    <h1 class="logo" aria-label="Caterpillar"><span style="--c:#3de8ff;--d:0.00s">C</span><span style="--c:#ff3dc8;--d:0.12s">A</span><span style="--c:#b6f03c;--d:0.24s">T</span><span style="--c:#ffd23a;--d:0.36s">E</span><span style="--c:#9b5cff;--d:0.48s">R</span><span style="--c:#3de8ff;--d:0.60s">P</span><span style="--c:#ff3dc8;--d:0.72s">I</span><span style="--c:#b6f03c;--d:0.84s">L</span><span style="--c:#ffd23a;--d:0.96s">L</span><span style="--c:#9b5cff;--d:1.08s">A</span><span style="--c:#3de8ff;--d:1.20s">R</span><span class="hd"><i></i><i></i><b class="tg"></b></span></h1>
+    <h1 class="logo2" aria-label="Caterpillar"><span class="sgs"><span class="sg" style="--d:0.00s">C</span><span class="sg" style="--d:0.09s">A</span><span class="sg" style="--d:0.18s">T</span><span class="sg" style="--d:0.27s">E</span><span class="sg" style="--d:0.36s">R</span><span class="sg" style="--d:0.45s">P</span><span class="sg" style="--d:0.54s">I</span><span class="sg" style="--d:0.63s">L</span><span class="sg" style="--d:0.72s">L</span><span class="sg" style="--d:0.81s">A</span><span class="sg" style="--d:0.90s">R</span></span><svg class="hd2" viewBox="0 0 42 44" aria-hidden="true"><path d="M12 10 L6 1 M28 10 L34 1" stroke="#3de8ff" stroke-width="2.6" stroke-linecap="round"/><path d="M4 23 L10 9 L32 9 L38 23 L30 37 L12 37Z" fill="#1b2130" stroke="#3de8ff" stroke-width="2.4"/><path class="ey" d="M11 19 L18 22 L11 25Z M31 19 L24 22 L31 25Z" fill="#b6f03c"/></svg></h1>
     <div class="right">
       <div class="menu" id="menu"><button id="legBtn" aria-expanded="false">Legenda</button><button id="topBtn" aria-expanded="false">Top 10</button><button id="devBtn" title="Náhled na mobilu">📱</button><button id="x10Btn" title="Testovací režim: body a mince ×10" aria-pressed="false">×10</button><button id="fsBtn" aria-label="Celá obrazovka">⛶</button><button id="sound" aria-pressed="true">Zvuk zapnutý</button><button id="again" hidden></button></div><button id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button><button id="quitBtn" title="Ukončit hru" aria-label="Ukončit hru">✕</button>
     </div>
@@ -134,7 +172,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </div>
 </div>
 
-<div id="verTag" style="position:fixed;left:6px;bottom:calc(2px + env(safe-area-inset-bottom,0px));font:10px Arial,sans-serif;color:#ffffff55;z-index:5;pointer-events:none">verze 20.12. 19:25</div>
+<div id="verTag" style="position:fixed;left:6px;bottom:calc(2px + env(safe-area-inset-bottom,0px));font:10px Arial,sans-serif;color:#ffffff55;z-index:5;pointer-events:none">verze 20.12. 19:35</div>
 <script>
 /* chyby ukázat na obrazovce, ať je vidět, proč hra nejede */
 window.onerror=function(m,src,l,c){ if(!l||/^Script error\.?$/i.test(String(m).trim())) return true; try{ var d=document.getElementById('errBox'); if(!d){ d=document.createElement('div'); d.id='errBox'; d.style.cssText='position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:999;background:#e8102e;color:#fff;font:13px/1.35 Arial,sans-serif;padding:10px;border-radius:10px;white-space:pre-wrap'; document.body.appendChild(d); d.onclick=function(){d.remove()}; } clearTimeout(window.__errT); window.__errT=setTimeout(function(){ d.remove(); },8000); d.textContent='Chyba ve hře (pošli prosím foto): '+m+' ['+l+':'+c+'] · '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,80); }catch(e){} };
@@ -583,6 +621,10 @@ function save(){try{localStorage.setItem('had-v2',JSON.stringify({top,speed:spee
 
 // sound
 let ac=null;
+/* iOS: zvuk odemknout prvním dotykem (tichý režim telefonu respektujeme) */
+function unlockAudio(){ if(!soundOn) return; try{ if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)(); if(ac.state!=='running') ac.resume(); const b=ac.createBuffer(1,1,22050), src=ac.createBufferSource(); src.buffer=b; src.connect(ac.destination); src.start(0); }catch(e){} }
+['touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&ac&&ac.state!=='running') try{ac.resume()}catch(e){} });
 function audio(){ if(!soundOn) return null; try{ if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); }catch(e){ac=null} return ac; }
 function tone(f,dur,type,vol,f2,delay){
   const a=audio(); if(!a) return; const t=a.currentTime+(delay||0);
@@ -665,7 +707,7 @@ function fitOf(fn){ let f=_fit.get(fn); if(f) return f; if(!_devil){ const d=BAD
   if(x1<=x0){ f={k:1,dx:0,dy:0}; } else { const ext=Math.max(x1-x0,y1-y0); const tgt=fn===_devil?96:80; f={ext,k:Math.max(.5,Math.min(2.4,tgt/ext)),dx:((x0+x1)/2-N/2)/100,dy:((y0+y1)/2-N/2)/100}; }
   _fit.set(fn,f); return f; }
 function bigItem(fn,x,y,C,bad,plain){ const f=fitOf(fn); /* bez koleček pod ikonami (přání TV) */ ctx.save(); ctx.translate(x,y); ctx.scale(f.k,f.k); ctx.translate(-x-f.dx*C,-y-f.dy*C); ctx.shadowColor=bad?'rgba(255,45,45,.7)':'rgba(0,0,0,.35)'; ctx.shadowBlur=C*.1; fn(x,y,C); ctx.restore(); }
-function showMsg(html){ $('msg').hidden=false; $('msg').classList.toggle('full',state==='over'||state==='win'||state==='dead'); $('msg').style.alignItems=''; $('msgBox').innerHTML=html; }
+function showMsg(html){ const M=$('msg'), wasFull=!M.hidden&&M.classList.contains('full'); M.hidden=false; M.classList.toggle('full',state==='over'||state==='win'||state==='dead'); if((state==='over'||state==='dead')&&!wasFull){ M.classList.remove('boom'); void M.offsetWidth; M.classList.add('boom'); } else if(!(state==='over'||state==='dead')) M.classList.remove('boom'); $('msg').style.alignItems=''; $('msgBox').innerHTML=html; }
 function quietPause(){ if(state==='play'){ state='pause'; stop(); draw(); } }
 function stop(){ clearInterval(timer); timer=null; }
 let lvlFx=null;
@@ -978,7 +1020,16 @@ function draw(dead){
     const bx=Math.min(Math.max(cx+C*.3,2),NX*C-w-2), by=Math.max(cy-C*1.4,2);
     ctx.fillStyle='#fff'; rr(bx,by,w,bh,bh/2); ctx.fillStyle='#3a7a1a'; ctx.fillText(tx,bx+C*.25,by+bh/2);
   }
-  if(lvlFx){ const W=NX*CELL,H=NY*CELL,k=Math.min(1,.3+(Date.now()-lvlFx.t0)/400); ctx.save(); ctx.fillStyle=`rgba(5,4,20,${.45*k})`; ctx.fillRect(0,0,W,H); ctx.textAlign='center'; ctx.textBaseline='middle'; const fs=Math.round(Math.min(W/8,H/4)*(0.7+0.3*k)); ctx.font=`${fs}px 'Russo One', Arial, sans-serif`; ctx.globalAlpha=k*.85; ctx.shadowColor='#ff3dc8'; ctx.shadowBlur=fs*.4; ctx.fillStyle='#7ff6ff'; ctx.fillText(lvlFx.n+'. kolo',W/2,H/2); ctx.shadowBlur=0; ctx.restore(); }
+  if(lvlFx){ const W=NX*CELL,H=NY*CELL,t=(Date.now()-lvlFx.t0)/1000,k=Math.min(1,t/.35),cx=W/2,cy=H/2,R0=Math.hypot(W,H); ctx.save();
+    ctx.fillStyle=`rgba(5,4,20,${.6*Math.min(1,t/.25)})`; ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha=.16*Math.min(1,t/.3); ctx.fillStyle='#3de8ff'; for(let b=0;b<10;b++){ const a0=t*.9+b*Math.PI/5; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,R0,a0,a0+.16); ctx.closePath(); ctx.fill(); }
+    ctx.globalAlpha=1; for(const [d,c] of [[0,'#3de8ff'],[.18,'#b6f03c'],[.36,'#ff3dc8']]){ const q=Math.max(0,t-d); if(q>0&&q<.9){ ctx.globalAlpha=1-q/.9; ctx.strokeStyle=c; ctx.lineWidth=Math.max(2,CELL*.2)*(1-q/.9); ctx.beginPath(); ctx.arc(cx,cy,q/.9*R0*.6,0,7); ctx.stroke(); } }
+    ctx.globalAlpha=1; ctx.textAlign='center'; ctx.textBaseline='middle';
+    const sc=t<.35?2.6-1.6*(t/.35):1+Math.max(0,.05*Math.sin((t-.35)*6)*Math.exp(-(t-.35)*3)), fs=Math.round(Math.min(W/5.5,H/3.2));
+    ctx.save(); ctx.translate(cx,cy-fs*.15); ctx.scale(sc,sc); ctx.globalAlpha=k; ctx.font=`${Math.round(fs*.32)}px 'Russo One', Arial, sans-serif`; ctx.fillStyle='#b6f03c'; ctx.shadowColor='#b6f03c'; ctx.shadowBlur=fs*.2; ctx.fillText('KOLO',0,-fs*.62);
+    ctx.font=`${fs}px 'Russo One', Arial, sans-serif`; ctx.shadowColor='#3de8ff'; ctx.shadowBlur=fs*.35; ctx.fillStyle='#e9fdff'; ctx.fillText(lvlFx.n,0,fs*.08); ctx.shadowBlur=0; ctx.lineWidth=Math.max(1,fs*.03); ctx.strokeStyle='#3de8ff'; ctx.strokeText(lvlFx.n,0,fs*.08); ctx.restore();
+    if(t>.5){ ctx.globalAlpha=Math.min(1,(t-.5)/.3); ctx.font=`${Math.round(fs*.22)}px 'Russo One', Arial, sans-serif`; ctx.fillStyle='#ffd24a'; ctx.fillText('cíl: '+goal()+' · šipkou pokračuj',cx,cy+fs*.72); }
+    ctx.restore(); }
 }
 
 // legend
@@ -1087,8 +1138,7 @@ document.querySelectorAll('.pad [data-d]').forEach(b=>b.addEventListener('pointe
 $('pause').addEventListener('click',togglePause);
 $('quitBtn').addEventListener('click',()=>{ $('quitBtn').blur(); togSetup(false);
   if(['play','pause','dead'].includes(state)||(state==='ready'&&score>0)){ stop(); return over('Konec hry','Hru jsi ukončil. Skóre: '+score); }
-  stop(); const d=document.createElement('div'); d.className='bye'; d.innerHTML='<div>Díky za hru! 👋</div><small>Okno teď můžeš zavřít.</small><button class="main">Hrát znovu</button>'; document.body.appendChild(d);
-  d.querySelector('button').addEventListener('click',()=>{ d.remove(); newGame(); }); try{ window.close(); }catch(e){} });
+  stop(); if(window.CaterpillarApp&&CaterpillarApp.quit){ try{ CaterpillarApp.quit(); return; }catch(e){} } newGame(); });
 $('again').addEventListener('click',()=>{ newGame(); $('again').blur(); });
 $('setupX').onclick=()=>togSetup(false);
 $('playBtn').onclick=()=>{ togSetup(false); if(state!=='ready') reset(); skin=chosenSkin; $('msg').hidden=true; turn(dir); };
@@ -1101,6 +1151,7 @@ cv.addEventListener('pointerup',e=>{
 });
 const ro=new ResizeObserver(()=>size()); ro.observe(document.documentElement); addEventListener('resize',()=>size()); if(window.visualViewport) visualViewport.addEventListener('resize',()=>size());
 markSpeed(); markSound(); updCoins(); reset(); size(); setTimeout(showSkin,50);
+{ const I=document.getElementById('intro'); if(I){ const kill=()=>{ if(I.parentNode) I.remove(); removeEventListener('pointerdown',kill,true); removeEventListener('keydown',kill,true); }; setTimeout(kill,3600); addEventListener('pointerdown',kill,true); addEventListener('keydown',kill,true); } }
 [120,400,900,1800,3500].forEach(t=>setTimeout(()=>size(),t)); addEventListener('pageshow',()=>size()); addEventListener('orientationchange',()=>setTimeout(size,300)); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(size,200); });
 })();
 </script>
