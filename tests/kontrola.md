@@ -1,6 +1,6 @@
-# Kontrola Caterpillar (?)
+# Kontrola Caterpillar (verze 21.12. 0:20)
 
-✅ Všech 396 kontrol prošlo na 14 velikostech
+✅ Všech 393 kontrol prošlo na 14 velikostech
 
 | Kontrola | Výsledek |
 |---|---|
@@ -41,8 +41,7 @@
 | Starý iPhone (iOS 15) z plochy: hra jde spustit | ✅ 1×|
 | Starý iPhone z plochy: hra vyplní celou výšku | ✅ 1×|
 | Neškodná hláška „Script error.“ se nezobrazí | ✅ 1×|
-| Červené X na úvodu zobrazí rozloučení | ✅ 1×|
-| „Hrát znovu“ z rozloučení vrátí do hry | ✅ 1×|
+| Červené X na úvodu: žádná rozlučková stránka, hra připravená na začátku | ✅ 1×|
 | Červené X během hry hru ukončí | ✅ 1×|
 | Úvodní animace sama zmizí | ✅ 1×|
 | iphone.html: ikona na ploše spustí hru | ✅ 1×|
@@ -64,7 +63,6 @@
 | Bez chyb na stránce (kontroly z posudku) | ✅ 1×|
 | Po zapsání do Top 10 hned tabulka, nový zápis vidět, tlačítka pod ní | ✅ 4×|
 | Top 10 má vždy 10 řádků, volná místa s pomlčkou | ✅ 1×|
-| Ukončit hru po konci: rozloučení s tlačítkem Hrát znovu, žádná tabulka bez tlačítek | ✅ 2×|
-| Z rozloučení jde hrát znovu | ✅ 2×|
+| Ukončit hru po konci: bez rozlučkové stránky a bez tabulky, zpět na začátek | ✅ 2×|
 | Web: instalační lišta na startu nezakrývá šipky | ✅ 5×|
 | Web: instalační lišta během hry nepřekrývá pauzu ani šipky | ✅ 5×|

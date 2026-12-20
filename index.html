@@ -214,7 +214,11 @@ html.mm .skin[aria-pressed=true]{background:#ffcf4a;border-color:#fff;box-shadow
   </div>
 </div>
 
+<<<<<<< HEAD
 <div id="verTag" style="position:fixed;left:6px;bottom:calc(2px + env(safe-area-inset-bottom,0px));font:10px Arial,sans-serif;color:#ffffff55;z-index:5;pointer-events:none">náhled 20.12.</div>
+=======
+<div id="verTag" style="position:fixed;left:6px;bottom:calc(2px + env(safe-area-inset-bottom,0px));font:10px Arial,sans-serif;color:#ffffff55;z-index:5;pointer-events:none">verze 21.12. 0:20</div>
+>>>>>>> main
 <script>
 /* chyby ukázat na obrazovce, ať je vidět, proč hra nejede */
 window.onerror=function(m,src,l,c){ if(!l||/^Script error\.?$/i.test(String(m).trim())) return true; try{ var d=document.getElementById('errBox'); if(!d){ d=document.createElement('div'); d.id='errBox'; d.style.cssText='position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:999;background:#e8102e;color:#fff;font:13px/1.35 Arial,sans-serif;padding:10px;border-radius:10px;white-space:pre-wrap'; document.body.appendChild(d); d.onclick=function(){d.remove()}; } clearTimeout(window.__errT); window.__errT=setTimeout(function(){ d.remove(); },8000); d.textContent='Chyba ve hře (pošli prosím foto): '+m+' ['+l+':'+c+'] · '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,80); }catch(e){} };
@@ -1237,10 +1241,10 @@ $('pause').addEventListener('click',togglePause);
 $('quitBtn').addEventListener('click',()=>{ $('quitBtn').blur(); togSetup(false);
   if(['play','pause','dead'].includes(state)||(state==='ready'&&score>0)){ stop(); return over('Konec hry','Hru jsi ukončil. Skóre: '+score); }
   quitApp(); });
-function quitApp(){
+function quitApp(){ /* Ukončit = zavřít aplikaci (APK). Web zavřít nejde (prohlížeč to nedovolí), proto návrat na úvod, bez rozlučkové stránky (přání TV) */
   stop(); if(window.CaterpillarApp&&CaterpillarApp.quit){ try{ CaterpillarApp.quit(); return; }catch(e){} }
-  togSetup(false); togTop(false); togLeg(false); const d=document.createElement('div'); d.className='bye'; d.innerHTML='<div>Díky za hru! 👋</div><small>'+((navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'Hru zavřeš přejetím prstem ze spodního okraje nahoru.':'Teď můžeš zavřít tuto stránku.')+'</small><button class="main">Hrát znovu ▶</button>'; document.body.appendChild(d);
-  d.querySelector('button').addEventListener('click',()=>{ d.remove(); newGame(); }); }
+  togSetup(false); togTop(false); togLeg(false); try{ window.close(); }catch(e){}
+  setTimeout(()=>{ reset(); if(typeof showTitle==='function') showTitle(); },150); }
 $('again').addEventListener('click',()=>{ newGame(); $('again').blur(); });
 $('setupX').onclick=()=>togSetup(false);
 $('playBtn').onclick=()=>{ togSetup(false); if(state!=='ready') reset(); skin=chosenSkin; $('msg').hidden=true; turn(dir); };
