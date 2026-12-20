@@ -9,6 +9,7 @@ const tmp=path.join(os.tmpdir(),'cat-test.html'); fs.writeFileSync(tmp,h);
 const SIZES=process.env.ONE?[[390,844,'iPhone'],[1280,720,'počítač']]:[[320,568,'iPhone SE'],[360,640,'malý Android'],[360,780,'Android'],[390,844,'iPhone'],[412,915,'velký Android'],[430,932,'iPhone Pro Max'],[1280,720,'počítač'],[1000,800,'počítač 2'],[768,1024,'iPad mini na výšku'],[1024,768,'iPad mini na šířku'],[820,1180,'iPad na výšku'],[1180,820,'iPad na šířku'],[800,1280,'Android tablet na výšku'],[1280,800,'Android tablet na šířku']];
 const res=[];
 const bi=(fs.readFileSync(src,'utf8').match(/function bigItem[^\n]*/)||[''])[0];
+res.push({sz:'zdroj',name:'Ozdoby na článcích hadů zapnuté',pass:/let EXTRAS_ON=true/.test(fs.readFileSync(src,'utf8')),info:''});
 res.push({sz:'zdroj',name:'Ikony bez koleček (bílých/černých podkladů)',pass:bi&&!/ctx\.arc\(/.test(bi),info:''}); const ok=(sz,name,pass,info='')=>res.push({sz,name,pass:!!pass,info});
 (async()=>{const b=await chromium.launch();
 for(const [w,hh,lab] of SIZES){ const ph=w<=600, mob=ph||/iPad|tablet/.test(lab), sz=`${lab} ${w}×${hh}`;

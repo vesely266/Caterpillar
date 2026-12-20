@@ -882,7 +882,31 @@ function renderTop(){
 
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h); ctx.fill(); }
 function shadow(x,y,w){ ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x,y,w,CELL*.1,0,0,7); ctx.fill(); }
+
+/* Návrh: grafika na článcích hadů (nožičky apod.). Ve hře vypnuto, dokud TV neschválí. */
+let EXTRAS_ON=true;
+const EXTRAS={duha2:['feet','#ffffff'],s67:['feet','#6a2bd9'],srdicka:['feet','#ff7aa8'],jednorozec:['hooves','#ffd24a'],pikacu:['feet','#c99a00'],kapybara:['feet','#5a3a1c'],santa:['boots','#1b1b1b'],cert:['hooves','#1b1b1b'],mikulas:['boots','#6b3b12'],fanta:['bubbles','#ffffffcc'],hovinko:['flies','#222'],andel:['wings','#ffffff'],snehulak:['twigs','#6b4423'],stromecek:['baubles',''],sob:['hooves','#3a2210'],pernicek:['buttons',''],hulka:['bows','#e8102e'],tucnak:['feet','#ff9a1f'],drak:['spikes','#1f7a2c'],vlak:['wheels','#333'],mrak:['drops','#5ec8ff'],slunce:['rays','#ffb300'],blesk:['sparks','#fff36b'],cdrak:['spikes','#7a1010'],ryba:['fins','#ff9a3c'],klaun:['shoes','#e8102e'],minecraft:['pixfeet','#3b2a1a']};
+function drawExtra(id,i,x,y,K,dx,dy,ph,over){ const E=EXTRAS[id]; if(!E) return; const [t,c]=E; if(over!==(t==='spikes'||t==='buttons'||t==='bows')) { if(!(t==='spikes'&&!over)) return; } const px=-dy, py=dx, q=(f,s)=>[x+dx*K*f+px*K*s, y+dy*K*f+py*K*s], step=((i+ph)%2)?.12:-.12;
+  if(t==='feet'||t==='boots'||t==='shoes'){ const big=t==='shoes'?1.5:t==='boots'?1.2:1; for(const k of [-1,1]){ const st=k*step; ctx.save(); const [fx,fy]=q(st,k*.46); ctx.translate(fx,fy); ctx.rotate(Math.atan2(dy,dx)); ctx.fillStyle=c; ctx.beginPath(); ctx.ellipse(0,0,K*.15*big,K*.1*big,0,0,7); ctx.fill(); ctx.restore(); } }
+  else if(t==='hooves'){ for(const k of [-1,1]){ const st=k*step, a=q(st,k*.3), b=q(st,k*.5); line(a,b,K*.15,c); } }
+  else if(t==='pixfeet'){ for(const k of [-1,1]){ const [fx,fy]=q(k*step,k*.6); ctx.fillStyle=c; ctx.fillRect(fx-K*.1,fy-K*.1,K*.2,K*.2); } }
+  else if(t==='antlegs'){ for(const k of [-1,1]) for(const f of [-.22,.22]){ const st=(f>0?1:-1)*k*step; line(q(f,k*.25),q(f+st,k*.48),Math.max(1,K*.05),c); line(q(f+st,k*.48),q(f+st-.15,k*.6),Math.max(1,K*.05),c); } }
+  else if(t==='wheels'){ for(const k of [-1,1]){ circ(q(0,k*.45),K*.15,c); circ(q(0,k*.45),K*.06,'#c9c9c9'); } }
+  else if(t==='fins'){ if(i%2===0) for(const k of [-1,1]) poly([q(.2,k*.3),q(-.3,k*.62),q(-.25,k*.3)],c); }
+  else if(t==='wings'){ if(i%3===1) for(const k of [-1,1]){ ctx.fillStyle=c; ctx.beginPath(); const [wx,wy]=q(-.05,k*.55); ctx.ellipse(wx,wy,K*.32,K*.17,Math.atan2(dy,dx)+k*.5,0,7); ctx.fill(); ctx.strokeStyle='#cfe8ff'; ctx.lineWidth=Math.max(1,K*.04); ctx.stroke(); } }
+  else if(t==='spikes'){ if(over){ poly([q(.22,0),q(-.28,.14),q(-.28,-.14)],c); return; } if(i%2) for(const k of [-1,1]) line(q(0,k*.35),q(step,k*.52),K*.07,c); }
+  else if(t==='rays'){ for(const k of [-1,1]) poly([q(-.15,k*.36),q(.15,k*.36),q(0,k*.62)],c); }
+  else if(t==='drops'){ if(i%2===0) for(const k of [-1,1]){ const [ux,uy]=q(step,k*.55); ctx.fillStyle=c; ctx.beginPath(); ctx.arc(ux,uy+K*.04,K*.07,0,Math.PI); ctx.lineTo(ux,uy-K*.12); ctx.closePath(); ctx.fill(); } }
+  else if(t==='sparks'){ if(i%2===1){ const k=(i%4===1)?1:-1; line(q(-.1,k*.4),q(.05,k*.5),K*.06,c); line(q(.05,k*.5),q(-.05,k*.58),K*.06,c); line(q(-.05,k*.58),q(.1,k*.68),K*.06,c); } }
+  else if(t==='bubbles'){ if(i%2===0){ ctx.strokeStyle=c; ctx.lineWidth=Math.max(1,K*.04); for(const [f,sd,r] of [[.1,.5,.08],[-.2,-.52,.06]]){ const [bx,by]=q(f+step,sd); ctx.beginPath(); ctx.arc(bx,by,K*r,0,7); ctx.stroke(); } } }
+  else if(t==='flies'){ if(i%4===2){ const [fx,fy]=q(step*2,.6); circ([fx,fy],K*.05,c); ctx.fillStyle='#ffffffaa'; ctx.beginPath(); ctx.ellipse(fx-K*.05,fy-K*.05,K*.05,K*.03,-.6,0,7); ctx.ellipse(fx+K*.05,fy-K*.05,K*.05,K*.03,.6,0,7); ctx.fill(); } }
+  else if(t==='twigs'){ if(i===1) for(const k of [-1,1]){ line(q(0,k*.3),q(-.1,k*.8),K*.07,c); line(q(-.06,k*.6),q(.1,k*.75),K*.05,c); } }
+  else if(t==='baubles'){ const cols=['#e8102e','#ffd24a','#3d8bff','#ff3dc8']; const k=(i%2)?1:-1; circ(q(0,k*.44),K*.1,cols[i%4]); circ(q(-.03,k*.41),K*.03,'#fff'); }
+  else if(t==='buttons'){ circ(q(0,0),K*.07,['#e8102e','#3db84a','#ffffff'][i%3]); for(const k of [-1,1]) line(q(-.2,k*.3),q(.2,k*.3),Math.max(1,K*.04),'#fff'); }
+  else if(t==='bows'){ if(i%3===1){ for(const k of [-1,1]) poly([q(0,0),q(.2,k*.36),q(-.2,k*.36)],'#3db84a'); circ(q(0,0),K*.08,'#2a8a36'); } }
+}
 function renderSnake(sk,segs,d,C,dead,k=1){ const K=C*k;
+  if(EXTRAS_ON&&!dead&&EXTRAS[sk.id]){ const L0=segs.length, ph=(segs[0].x+segs[0].y)&1; for(let i=L0-1;i>0;i--){ const sg=segs[i], nb=segs[i-1]; let ddx=Math.sign(nb.x-sg.x), ddy=Math.sign(nb.y-sg.y); if(Math.abs(nb.x-sg.x)>1) ddx=-ddx; if(Math.abs(nb.y-sg.y)>1) ddy=-ddy; if(!ddx&&!ddy) ddx=1; ctx.save(); drawExtra(sk.id,i,sg.x*C+C/2,sg.y*C+C/2,K,ddx,ddy,ph,false); ctx.restore(); } }
   const L=segs.length, col=i=>dead?'#7d8a6a':(i===0?sk.head:sk.c(i,i/Math.max(1,L-1)));
   const cxy=s=>[s.x*C+C/2,s.y*C+C/2];
   if(sk.block){
@@ -900,6 +924,7 @@ function renderSnake(sk,segs,d,C,dead,k=1){ const K=C*k;
   } else {
     for(let i=L-1;i>=0;i--){ const s=segs[i]; ctx.fillStyle=col(i); rr(s.x*C+C/2-K/2+1,s.y*C+C/2-K/2+1,K-2,K-2,i===0?K*.35:K*.22); }
   }
+  if(EXTRAS_ON&&!dead&&EXTRAS[sk.id]&&/spikes|buttons|bows/.test(EXTRAS[sk.id][0])){ const ph=(segs[0].x+segs[0].y)&1; for(let i=segs.length-1;i>0;i--){ const sg=segs[i], nb=segs[i-1]; let ddx=Math.sign(nb.x-sg.x), ddy=Math.sign(nb.y-sg.y); if(Math.abs(nb.x-sg.x)>1) ddx=-ddx; if(Math.abs(nb.y-sg.y)>1) ddy=-ddy; if(!ddx&&!ddy) ddx=1; ctx.save(); drawExtra(sk.id,i,sg.x*C+C/2,sg.y*C+C/2,K,ddx,ddy,ph,true); ctx.restore(); } }
   const h=segs[0],[dx,dy]=DIRS[d],cx=h.x*C+C/2,cy=h.y*C+C/2,px=-dy,py=dx;
   if(!dead&&sk.headDeco) sk.headDeco(cx,cy,K,dx,dy,px,py);
   if(!sk.noEyes||dead) for(const k of [-1,1]){
