@@ -2,3 +2,4 @@
 *.keystore
 keystore-base64.txt
 node_modules
+tests/obrazovky/

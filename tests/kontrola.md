@@ -1,4 +1,4 @@
-# Kontrola Caterpillar (verze 21.12. 0:05)
+# Kontrola Caterpillar (?)
 
 ✅ Všech 396 kontrol prošlo na 14 velikostech
 

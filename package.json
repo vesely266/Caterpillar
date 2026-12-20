@@ -4,7 +4,7 @@
   "description": "Hra Caterpillar – sestavení a kontroly",
   "scripts": {
     "build": "python3 build.py",
-    "test": "python3 build.py && node tests/regrese.js && node tests/doplnkove.cjs ."
+    "test": "python3 build.py && node tests/regrese.js && node tests/doplnkove.cjs . && node tests/obrazovky.js tests/obrazovky"
   },
   "devDependencies": {
     "playwright": "1.63.0"
