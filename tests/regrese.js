@@ -10,6 +10,8 @@ const SIZES=process.env.ONE?[[390,844,'iPhone'],[1280,720,'počítač']]:[[320,5
 const res=[];
 const bi=(fs.readFileSync(src,'utf8').match(/function bigItem[^\n]*/)||[''])[0];
 res.push({sz:'zdroj',name:'iPhone (iOS 16): kód hry není v holém bloku { } (Safari pak nenajde proměnné)',pass:!/<script>\s*\{\s*\n/.test(fs.readFileSync(src,'utf8')),info:''});
+res.push({sz:'zdroj',name:'Délka kol 24,24,26,24,25,25,28,28,31,31',pass:/const GOALS=\[24,24,26,24,25,25,28,28,31,31\]/.test(fs.readFileSync(src,'utf8')),info:''});
+res.push({sz:'zdroj',name:'Ubírání článků klesá kolo od kola',pass:/lossF=Math\.max\(\.1,\.5-\.05\*\(level-1\)\)/.test(fs.readFileSync(src,'utf8')),info:''});
 res.push({sz:'zdroj',name:'Ozdoby na článcích hadů zapnuté',pass:/let EXTRAS_ON=true/.test(fs.readFileSync(src,'utf8')),info:''});
 res.push({sz:'zdroj',name:'Ikony bez koleček (bílých/černých podkladů)',pass:bi&&!/ctx\.arc\(/.test(bi),info:''}); const ok=(sz,name,pass,info='')=>res.push({sz,name,pass:!!pass,info});
 (async()=>{const b=await chromium.launch();
