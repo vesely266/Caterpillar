@@ -146,6 +146,17 @@ for(const g of ['iphone.html','android.html']){ const c=await b.newContext({view
   }
   ok('menu','Bez chyb na stránce (kontroly z posudku)', !errs.length, errs.join(' | '));
   await c.close();
+
+  // po zapsání jména do Top 10 se hned ukáže tabulka a pod ní tlačítka
+  for(const [w,hh,m] of [[320,568,1],[390,844,1],[768,1024,1],[1280,720,0]]){
+    const c=await b.newContext({viewport:{width:w,height:hh},isMobile:!!m,hasTouch:!!m}); const p=await c.newPage();
+    await p.goto('file://'+tmp); await p.waitForTimeout(500);
+    await p.evaluate(()=>__T.x("top=Array.from({length:9},(_,i)=>({n:'Hráč '+(i+1),s:90-i*9,m:3,r:4,o:0,k:'x',d:'1. 1.',t:i}));score=50;over('Konec hry','Test')")); await p.waitForTimeout(400);
+    await p.fill('#nameIn','Test'); await p.click('#nameForm button'); await p.waitForTimeout(500);
+    const r=await p.evaluate(()=>{const M=document.getElementById('msgBox'),bx=M.getBoundingClientRect(),nw=M.querySelector('tr.new'),mt=M.querySelector('.mtop');const nr=nw&&nw.getBoundingClientRect(),mr=mt&&mt.getBoundingClientRect();
+      return {rows:M.querySelectorAll('tbody tr').length,newVis:!!nr&&nr.top>=mr.top-1&&nr.bottom<=mr.bottom+1,btns:[...M.querySelectorAll('.btns button')].every(x=>{const q=x.getBoundingClientRect();return q.bottom<=Math.min(innerHeight,bx.bottom)+1&&q.top>=bx.top}),order:mt&&M.querySelector('.btns')&&mr.bottom<=M.querySelector('.btns').getBoundingClientRect().top+1}});
+    ok(`${w}×${hh}`,'Po zapsání do Top 10 hned tabulka, nový zápis vidět, tlačítka pod ní', r.rows===10&&r.newVis&&r.btns&&r.order, JSON.stringify(r));
+    await c.close(); }
   // instalační lišta na webu nesmí překrýt ovládání během hry
   for(const [w,hh] of [[320,568],[360,640],[375,667],[390,844],[412,915]]){
     const c=await b.newContext({viewport:{width:w,height:hh},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'}); const p=await c.newPage();

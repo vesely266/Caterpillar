@@ -1,6 +1,6 @@
-# Kontrola Caterpillar (verze 20.12. 22:30)
+# Kontrola Caterpillar (verze 20.12. 23:10)
 
-✅ Všech 387 kontrol prošlo na 14 velikostech
+✅ Všech 391 kontrol prošlo na 14 velikostech
 
 | Kontrola | Výsledek |
 |---|---|
@@ -62,5 +62,6 @@
 | Top 10: během mobilní hry se zobrazí a hra stojí | ✅ 1×|
 | Top 10: jde zavřít | ✅ 1×|
 | Bez chyb na stránce (kontroly z posudku) | ✅ 1×|
+| Po zapsání do Top 10 hned tabulka, nový zápis vidět, tlačítka pod ní | ✅ 4×|
 | Web: instalační lišta na startu nezakrývá šipky | ✅ 5×|
 | Web: instalační lišta během hry nepřekrývá pauzu ani šipky | ✅ 5×|

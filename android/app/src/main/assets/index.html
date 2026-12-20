@@ -80,7 +80,8 @@ h1{margin:0;font-size:28px;line-height:1.05;letter-spacing:-.02em}.logo{display:
 .skin[aria-pressed=true]{background:#ff3dc8;border-color:#3de8ff;box-shadow:0 0 10px #ff3dc8,0 0 4px #3de8ff}
 .skname{width:100%;font-size:13px;color:var(--soft);margin-bottom:-8px}
 .skname b{color:var(--ink)}
-.ci{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font:11px 'Russo One',Arial,sans-serif;color:#4a5158;background:radial-gradient(circle at 30% 28%,#fff 0 12%,transparent 13%),radial-gradient(circle,#d5dce2 0 52%,#7f8a93 53% 60%,#d5dce2 61%);border:2px solid #7f8a93;vertical-align:middle;text-shadow:none;letter-spacing:0}.ci.g{color:#8a5a00;background:radial-gradient(circle at 30% 28%,#fff 0 12%,transparent 13%),radial-gradient(circle,#ffcc33 0 52%,#c9900c 53% 60%,#ffcc33 61%);border-color:#c9900c}.msg .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.ci{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font:11px 'Russo One',Arial,sans-serif;color:#4a5158;background:radial-gradient(circle at 30% 28%,#fff 0 12%,transparent 13%),radial-gradient(circle,#d5dce2 0 52%,#7f8a93 53% 60%,#d5dce2 61%);border:2px solid #7f8a93;vertical-align:middle;text-shadow:none;letter-spacing:0}.ci.g{color:#8a5a00;background:radial-gradient(circle at 30% 28%,#fff 0 12%,transparent 13%),radial-gradient(circle,#ffcc33 0 52%,#c9900c 53% 60%,#ffcc33 61%);border-color:#c9900c}.msg .mtop{flex:1 1 auto;min-height:0;overflow:auto;margin:6px 0 10px;font-size:14px}.msg .mtop+.btns{flex:none}.msg.full .box.hasTop{max-height:calc(100% - 8px);display:flex;flex-direction:column}@media(max-height:620px){.msg .box.hasTop{padding:8px 10px}.msg .mtop{font-size:13px;margin:4px 0 6px}.msg .mtop+.btns button{padding-block:7px}.msg .mtop+.btns{flex-direction:row!important;flex-wrap:wrap;align-items:stretch}.msg .mtop+.btns button{width:auto!important;min-height:0!important;height:auto!important}.msg .mtop+.btns button.main{flex:1 1 100%}.msg .mtop+.btns button:not(.main){flex:1 1 40%;font-size:11px;padding-inline:4px}}.msg .mtop thead th{position:sticky;top:0;background:#1a1538}.msg .mtop table{width:100%;border-collapse:collapse}.msg .mtop th,.msg .mtop td{padding:2px 8px;text-align:left}.msg .mtop .n{text-align:right}.msg .mtop tr.new td{color:#ff7ad9;font-weight:700}
+.msg .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .picker .nav{display:none}
 .skin[aria-pressed=true]{background:#ff3dc8;color:#fff;border-color:#3de8ff;box-shadow:0 0 10px #ff3dc8,0 0 4px #3de8ff}
 .nav{flex:none;width:36px;height:68px;padding:0;font-size:16px}
@@ -180,7 +181,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </div>
 </div>
 
-<div id="verTag" style="position:fixed;left:6px;bottom:calc(2px + env(safe-area-inset-bottom,0px));font:10px Arial,sans-serif;color:#ffffff55;z-index:5;pointer-events:none">verze 20.12. 22:30</div>
+<div id="verTag" style="position:fixed;left:6px;bottom:calc(2px + env(safe-area-inset-bottom,0px));font:10px Arial,sans-serif;color:#ffffff55;z-index:5;pointer-events:none">verze 20.12. 23:10</div>
 <script>
 /* chyby ukázat na obrazovce, ať je vidět, proč hra nejede */
 window.onerror=function(m,src,l,c){ if(!l||/^Script error\.?$/i.test(String(m).trim())) return true; try{ var d=document.getElementById('errBox'); if(!d){ d=document.createElement('div'); d.id='errBox'; d.style.cssText='position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:999;background:#e8102e;color:#fff;font:13px/1.35 Arial,sans-serif;padding:10px;border-radius:10px;white-space:pre-wrap'; document.body.appendChild(d); d.onclick=function(){d.remove()}; } clearTimeout(window.__errT); window.__errT=setTimeout(function(){ d.remove(); },8000); d.textContent='Chyba ve hře (pošli prosím foto): '+m+' ['+l+':'+c+'] · '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,80); }catch(e){} };
@@ -724,7 +725,7 @@ function fitOf(fn){ let f=_fit.get(fn); if(f) return f; if(!_devil){ const d=BAD
   if(x1<=x0){ f={k:1,dx:0,dy:0}; } else { const ext=Math.max(x1-x0,y1-y0); const tgt=fn===_devil?96:80; f={ext,k:Math.max(.5,Math.min(2.4,tgt/ext)),dx:((x0+x1)/2-N/2)/100,dy:((y0+y1)/2-N/2)/100}; }
   _fit.set(fn,f); return f; }
 function bigItem(fn,x,y,C,bad,plain){ const f=fitOf(fn); /* bez koleček pod ikonami (přání TV) */ ctx.save(); ctx.translate(x,y); ctx.scale(f.k,f.k); ctx.translate(-x-f.dx*C,-y-f.dy*C); ctx.shadowColor=bad?'rgba(255,45,45,.7)':'rgba(0,0,0,.35)'; ctx.shadowBlur=C*.1; fn(x,y,C); ctx.restore(); }
-function showMsg(html){ const M=$('msg'), wasFull=!M.hidden&&M.classList.contains('full'); M.hidden=false; M.classList.toggle('full',state==='over'||state==='win'||state==='dead'); if((state==='over'||state==='dead')&&!wasFull){ M.classList.remove('boom'); void M.offsetWidth; M.classList.add('boom'); } else if(!(state==='over'||state==='dead')) M.classList.remove('boom'); $('msg').style.alignItems=''; $('msgBox').innerHTML=html; }
+function showMsg(html){ const M=$('msg'), wasFull=!M.hidden&&M.classList.contains('full'); M.hidden=false; M.classList.toggle('full',state==='over'||state==='win'||state==='dead'); if((state==='over'||state==='dead')&&!wasFull){ M.classList.remove('boom'); void M.offsetWidth; M.classList.add('boom'); } else if(!(state==='over'||state==='dead')) M.classList.remove('boom'); $('msg').style.alignItems=''; $('msgBox').innerHTML=html; $('msgBox').classList.remove('hasTop'); }
 function quietPause(){ if(state==='play'){ state='pause'; stop(); draw(); } }
 function stop(){ clearInterval(timer); timer=null; }
 let lvlFx=null;
@@ -938,7 +939,10 @@ function addScore(name){
   const d=new Date(), entry={n:name,s:score,m:coins,r:level,o:revives,k:skin.name,d:d.getDate()+'. '+(d.getMonth()+1)+'.',t:Date.now()};
   top.push(entry); top.sort((a,b)=>b.s-a.s||(b.m||0)-(a.m||0)||a.t-b.t); top=top.slice(0,10);
   lastNew=top.indexOf(entry); save(); renderTop();
-  showMsg('<strong>Uloženo</strong>'+ENDBTNS);
+  const rows=top.map((e,i)=>`<tr${i===lastNew?' class="new"':''}><td class="n">${i+1}.</td><td>${esc(e.n)}</td><td class="n">${e.s}</td><td class="n">${e.r||''}</td></tr>`).join('');
+  showMsg(`<strong>Top 10</strong><div class="mtop"><table><thead><tr><th class="n">#</th><th>Jméno</th><th class="n">Skóre</th><th class="n">Kolo</th></tr></thead><tbody>${rows}</tbody></table></div>`+ENDBTNS);
+  $('msgBox').classList.add('hasTop');
+  try{ const m=document.querySelector('#msgBox .mtop'), n=m&&m.querySelector('tr.new'); if(n&&n.offsetTop+n.offsetHeight>m.clientHeight) m.scrollTop=n.offsetTop-m.clientHeight/2; }catch(e){}
 }
 function renderTop(){
   $('best').textContent=top.length?top[0].s:0;
