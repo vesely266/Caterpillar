@@ -89,11 +89,15 @@ for(const [w,hh,lab] of SIZES){ const ph=w<=600, mob=ph||/iPad|tablet/.test(lab)
 { const c=await b.newContext(); const p=await c.newPage(); await p.goto('file://'+tmp); await p.waitForTimeout(300);
   const r=await p.evaluate(()=>{window.onerror('Script error.','',0,0);return !document.getElementById('errBox')});
   ok('chybové hlášky','Neškodná hláška „Script error.“ se nezobrazí', r); await c.close(); }
-// Ukončit na úvodní obrazovce nesmí nechat hráče uvíznout
+// červené X: na úvodu ukáže rozloučení s funkčním „Hrát znovu“, během hry ukončí hru
 { const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}); const p=await c.newPage(); await p.goto('file://'+tmp); await p.waitForTimeout(400);
-  await p.evaluate(()=>{document.getElementById('intro')?.remove(); document.getElementById('quitBtn').click()}); await p.waitForTimeout(300);
-  const r=await p.evaluate(()=>({bye:!!document.querySelector('.bye'),setup:document.getElementById('setup').classList.contains('open')}));
-  ok('ukončení','Ukončit vede zpět na úvodní obrazovku (žádné „zavři okno“)', !r.bye&&r.setup, JSON.stringify(r)); await c.close(); }
+  await p.evaluate(()=>document.getElementById('intro')?.remove()); await p.locator('#quitBtn').tap(); await p.waitForTimeout(300);
+  const r1=await p.evaluate(()=>!!document.querySelector('.bye button'));
+  await p.locator('.bye button').tap().catch(()=>{}); await p.waitForTimeout(300);
+  const r2=await p.evaluate(()=>!document.querySelector('.bye')&&document.getElementById('setup').classList.contains('open'));
+  await p.evaluate(()=>document.querySelector('#playBtn')?.click()); await p.locator('.pad [data-d=up]').tap(); await p.waitForTimeout(300);
+  await p.locator('#quitBtn').tap(); await p.waitForTimeout(300); const r3=await p.evaluate(()=>__T.st().state==='over');
+  ok('červené X','Červené X na úvodu zobrazí rozloučení', r1); ok('červené X','„Hrát znovu“ z rozloučení vrátí do hry', r2); ok('červené X','Červené X během hry hru ukončí', r3); await c.close(); }
 // nástup hry zmizí a nepřekáží
 { const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}); const p=await c.newPage(); await p.goto('file://'+tmp); await p.waitForTimeout(4000);
   ok('nástup','Úvodní animace sama zmizí', await p.evaluate(()=>!document.getElementById('intro'))); await c.close(); }
