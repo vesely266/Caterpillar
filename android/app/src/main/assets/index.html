@@ -161,6 +161,29 @@ html.mm .legend.open,html.mm .top10.open,html.mm .setup.open{background:linear-g
 html.mm td{border-bottom-color:#ffffff22}html.mm th{color:#ffe9a8;border-bottom-color:#ffcf4a88}
 html.mm .msg .mtop thead th{background:#4a1fa8}
 html.mm #verTag{color:#d8c8ff99}
+
+/* ===== Úvodní obrazovka podle návrhu A ===== */
+#title{display:none}
+html.mm #title{display:flex;position:fixed;inset:0;z-index:70;flex-direction:column;align-items:center;justify-content:space-evenly;padding:calc(18px + env(safe-area-inset-top,0px)) 12px calc(18px + env(safe-area-inset-bottom,0px));overflow:hidden;
+ background:radial-gradient(ellipse 70% 40% at 50% 46%,#ffb8f0aa 0,#ff7ad944 35%,transparent 70%),repeating-conic-gradient(from -8deg at 50% -6%,#ffffff1c 0 5deg,transparent 5deg 15deg),radial-gradient(ellipse 80% 50% at 50% 0,#d9a8ff 0,transparent 60%),linear-gradient(180deg,#6a2fe0 0,#4a22b8 50%,#2c138a 100%)}
+html.mm #title.hide{display:none}
+#title .tlogo{display:flex;align-items:center;transform-origin:center;filter:drop-shadow(0 6px 0 #2a0a6a) drop-shadow(0 0 18px #ffffff55)}
+#title .tlogo .sg{animation:sgw 2.4s ease-in-out infinite;animation-delay:calc(var(--d)*1.4)}
+#title .tplay{font:400 clamp(36px,12vw,56px)/1 'Russo One',Arial,sans-serif;letter-spacing:.04em;width:min(88%,400px);padding:34px 10px 30px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:14px;
+ background:linear-gradient(#ff9ae0 0,#ff3da8 50%,#d8157f 100%);border:5px solid #ffd54a;box-shadow:inset 0 5px 0 #ffffff80,inset 0 -6px 0 #9a0a5a55,0 7px 0 #8a3a00,0 0 0 4px #7a3a00,0 0 40px #ff3da8cc;color:#fff;text-shadow:0 3px 0 #9a0a5a}
+#title .tplay svg{width:.9em;height:.9em;filter:drop-shadow(0 3px 0 #9a0a5a)}
+#title .tround{display:flex;gap:28px}
+#title .tround button{width:clamp(70px,20vw,92px);height:clamp(70px,20vw,92px);border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#9a5af8,#4a1a9a 72%);border:5px solid #ffcf4a;box-shadow:inset 0 3px 0 #ffffff55,0 5px 0 #7a3a00,0 0 0 3px #7a3a00}
+#title .tround button svg{width:clamp(40px,11vw,54px)!important;height:clamp(40px,11vw,54px)!important;display:block;flex:none}
+#title .logo span.sg{width:32px!important;height:38px!important;font-size:27px!important;margin-left:-5px!important;border-radius:14px!important}#title .logo span.hd{width:50px!important;height:52px!important;margin-left:-6px!important}#title .logo span.hd svg{width:100%;height:100%}
+#title .tfruit{position:absolute;width:clamp(64px,21vw,104px);height:clamp(64px,21vw,104px);animation:tfl 3.2s ease-in-out infinite;filter:drop-shadow(0 6px 6px #1a0050aa)}
+@keyframes tfl{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+#title .tspark{position:absolute;color:#fff;font-size:18px;text-shadow:0 0 8px #fff;animation:tsp 2.2s ease-in-out infinite}
+@keyframes tsp{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+#title .tleaf{position:absolute;bottom:-10px;width:44vw;max-width:220px;pointer-events:none}
+#title .tleaf.l{left:-14px}#title .tleaf.r{right:-14px;transform:scaleX(-1)}
+html.mm .top10.open,html.mm .setup.open,html.mm .legend.open{z-index:75}
+html.mm #intro{background:radial-gradient(circle at 50% 45%,#7a3ae0 0,#2a1478 75%)}html.mm #intro .scan{background:linear-gradient(90deg,transparent,#ffcf4a,transparent);box-shadow:0 0 18px #ffcf4a}html.mm #intro .ring{border-color:#ffcf4a}html.mm #intro .sub{color:#ffe14d;text-shadow:0 2px 0 #8a3a00}
 .pad .helper{display:none}
 html.mm .menu{background:linear-gradient(#6a2fd0,#3d1a9a);border:3px solid #ffcf4a;box-shadow:0 0 0 3px #7a3a00,0 8px 30px #000c}
 .menu #music::after{content:'Hudba zapnutá'}.menu #music[aria-pressed=false]::after{content:'Hudba vypnutá'}
@@ -177,7 +200,7 @@ html.mm .skin[aria-pressed=true]{background:#ffcf4a;border-color:#fff;box-shadow
 @media(max-width:350px){.hud{font-size:11.5px!important;gap:0 3px!important;padding:3px 5px!important}.hud>span{gap:2px}}
 </style>
 
-<div class="shell" id="shell">
+<div id="title" aria-label="Úvodní obrazovka"><div class="tlogo logo big" id="tlogo"></div><button class="tplay" id="tPlay" aria-label="Hrát"><svg viewBox="0 0 20 22"><path d="M3 2 L18 11 L3 20Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>HRÁT</button><div class="tround"><button id="tTop" aria-label="Top 10"><svg viewBox="0 0 40 40"><path d="M14 6h12v4h6c0 7-3 11-8 12-1 3-2 4-2 6h4v4H16v-4h4c0-2-1-3-2-6-5-1-8-5-8-12h4z" fill="#ffd54a" stroke="#8a3a00" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 10h4M26 10h4" stroke="#8a3a00" stroke-width="1.6"/></svg></button><button id="tSet" aria-label="Nastavení hada a pozadí"><svg viewBox="0 0 40 40"><path d="M20 4l3 4 5-1 1 5 5 2-2 5 2 5-5 2-1 5-5-1-3 4-3-4-5 1-1-5-5-2 2-5-2-5 5-2 1-5 5 1z" fill="#fff" stroke="#c8b8ff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="20" cy="20" r="6" fill="#6a2fd0"/></svg></button></div><canvas class="tfruit" data-f="jablko" style="left:5%;top:40%;animation-delay:-.4s"></canvas><canvas class="tfruit" data-f="zlate" style="right:4%;top:27%;animation-delay:-1.4s"></canvas><canvas class="tfruit" data-f="jahoda" style="left:3%;bottom:20%;animation-delay:-2s"></canvas><canvas class="tfruit" data-f="třešně" style="right:4%;bottom:22%;animation-delay:-.9s"></canvas><span class="tspark" style="left:12%;top:20%">✦</span><span class="tspark" style="right:18%;top:12%;animation-delay:-.7s">✦</span><span class="tspark" style="left:22%;top:62%;animation-delay:-1.3s;font-size:13px">✦</span><span class="tspark" style="right:12%;top:58%;animation-delay:-1.8s;font-size:14px">✦</span><div class="tleaf l"><svg viewBox="0 0 220 120"><path d="M10 120 C30 60 80 30 130 20 C110 60 80 95 40 120Z" fill="#2f9d3a"/><path d="M10 120 C50 80 90 50 130 20" stroke="#1f6d28" stroke-width="3" fill="none"/><path d="M60 120 C90 80 140 60 200 58 C170 90 130 112 90 120Z" fill="#3fbf4a"/><path d="M60 120 C100 95 150 72 200 58" stroke="#2a8a34" stroke-width="3" fill="none"/><ellipse cx="95" cy="55" rx="7" ry="4" fill="#ffffff66"/></svg></div><div class="tleaf r"><svg viewBox="0 0 220 120"><path d="M10 120 C30 60 80 30 130 20 C110 60 80 95 40 120Z" fill="#2f9d3a"/><path d="M10 120 C50 80 90 50 130 20" stroke="#1f6d28" stroke-width="3" fill="none"/><path d="M60 120 C90 80 140 60 200 58 C170 90 130 112 90 120Z" fill="#3fbf4a"/><path d="M60 120 C100 95 150 72 200 58" stroke="#2a8a34" stroke-width="3" fill="none"/><ellipse cx="95" cy="55" rx="7" ry="4" fill="#ffffff66"/></svg></div></div><div class="shell" id="shell">
   <div class="row">
     <h1 class="logo" aria-label="Caterpillar"><span style="--c:#3de8ff;--d:0.00s">C</span><span style="--c:#ff3dc8;--d:0.12s">A</span><span style="--c:#b6f03c;--d:0.24s">T</span><span style="--c:#ffd23a;--d:0.36s">E</span><span style="--c:#9b5cff;--d:0.48s">R</span><span style="--c:#3de8ff;--d:0.60s">P</span><span style="--c:#ff3dc8;--d:0.72s">I</span><span style="--c:#b6f03c;--d:0.84s">L</span><span style="--c:#ffd23a;--d:0.96s">L</span><span style="--c:#9b5cff;--d:1.08s">A</span><span style="--c:#3de8ff;--d:1.20s">R</span><span class="hd hd3"><svg viewBox="0 0 42 44" aria-hidden="true"><defs><radialGradient id="pkh" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb3ec"/><stop offset=".55" stop-color="#ff3dc8"/><stop offset="1" stop-color="#a3127f"/></radialGradient></defs><path d="M16 10 Q13 4 10 2 M26 10 Q29 4 32 2" stroke="#3de8ff" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="10" cy="2.4" r="2.3" fill="#b6f03c"/><circle cx="32" cy="2.4" r="2.3" fill="#b6f03c"/><circle cx="21" cy="24" r="16" fill="url(#pkh)"/><ellipse cx="14.5" cy="14.5" rx="5" ry="2.4" fill="#ffffff70" transform="rotate(-28 14.5 14.5)"/><ellipse cx="15.5" cy="22" rx="4.3" ry="4.6" fill="#fff"/><ellipse cx="26.5" cy="22" rx="4.3" ry="4.6" fill="#fff"/><circle cx="16.3" cy="22.8" r="2.4" fill="#1a1d4a"/><circle cx="27.3" cy="22.8" r="2.4" fill="#1a1d4a"/><circle cx="17.1" cy="21.9" r=".9" fill="#fff"/><circle cx="28.1" cy="21.9" r=".9" fill="#fff"/><path d="M11 19.6 Q15.5 18 20 19.8 L20 18 Q15.5 15.6 11 17.8Z M22 19.8 Q26.5 18 31 19.6 L31 17.8 Q26.5 15.6 22 18Z" fill="#c21b96"/><path d="M16 30.5 Q22 34.5 27.5 29.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span></h1>
     <div class="right">
@@ -819,7 +842,7 @@ function turn(d){
   if(reviveDirs&&state==='ready'&&!reviveDirs.includes(d)) return;
   if(d===last && state==='play') return;
   if(queue.length<3) queue.push(d);
-  if(state==='ready'||state==='pause'){ reviveDirs=null; state='play'; $('msg').hidden=true; setFocus(true); run(); if(!narrow()){ try{cv.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){} } }
+  if(state==='ready'||state==='pause'){ hideTitle(); reviveDirs=null; state='play'; $('msg').hidden=true; setFocus(true); run(); if(!narrow()){ try{cv.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){} } }
 }
 function togglePause(){
   if(state==='play'){ state='pause'; stop(); showMsg('<strong>Pauza</strong>Pokračuj šipkou nebo pauzou'+ENDBTNS); $('msg').style.alignItems=snake[0].y<NY/2?'flex-end':'flex-start'; }
@@ -1213,6 +1236,17 @@ function markVisibleSkins(){ const B=curBg(); document.querySelectorAll('#skins 
 function markBg(){ markVisibleSkins(); drawPreview(); document.querySelectorAll('#bgs .bgb').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===bg))); $('bgName').textContent=curBg().name; }
 markBg();
 function markSound(){ $('sound').setAttribute('aria-pressed',String(soundOn)); $('sound').innerHTML=soundOn?'<svg width="20" height="18" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M3 8h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 7.5a5 5 0 0 1 0 7"/><path d="M19 4.5a9 9 0 0 1 0 13"/></svg>':'<svg width="20" height="18" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M3 8h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8l6 6M22 8l-6 6"/></svg>'; $('sound').title=$('sound').ariaLabel=soundOn?'Zvuk zapnutý':'Zvuk vypnutý'; }
+
+/* úvodní obrazovka (návrh A) */
+function hideTitle(){ const t=$('title'); if(t) t.classList.add('hide'); }
+(function initTitle(){ const t=$('title'); if(!t||!MMSTYLE) return;
+  const src=document.querySelector('#intro .big'); if(src) $('tlogo').innerHTML=src.innerHTML;
+  const fit=()=>{ const L=$('tlogo'); L.style.transform='none'; const w=L.scrollWidth||300; L.style.transform='scale('+Math.min(2.1,(innerWidth*.9)/w)+')'; }; fit(); addEventListener('resize',fit); setTimeout(fit,300);
+  t.querySelectorAll('canvas.tfruit').forEach(cv=>{ const n=cv.dataset.f, fn=n==='zlate'?drawGold:(FRUITS.find(o=>o.name===n)||{}).draw; if(!fn) return; const d=window.devicePixelRatio||1, S=Math.round(cv.getBoundingClientRect().width||70); cv.width=S*d; cv.height=S*d; const keep=ctx; ctx=cv.getContext('2d'); ctx.setTransform(d,0,0,d,0,0); try{ bigItem(fn,S/2,S/2,S*1.15,false,true); }catch(e){} ctx=keep; });
+  $('tPlay').onclick=()=>{ unlockAudio(); hideTitle(); $('playBtn').click(); };
+  $('tTop').onclick=()=>{ unlockAudio(); togTop(true); };
+  $('tSet').onclick=()=>{ unlockAudio(); hideTitle(); togSetup(true); };
+})();
 function markMusic(){ const b=$('music'); b.setAttribute('aria-pressed',String(musicOn)); b.style.opacity=musicOn?'1':'.45'; b.title=musicOn?'Hudba zapnutá':'Hudba vypnutá'; }
 $('music').addEventListener('click',()=>{ musicOn=!musicOn; save(); markMusic(); $('music').blur(); unlockAudio(); musUpdate(); });
 markMusic();
