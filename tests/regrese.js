@@ -83,6 +83,10 @@ for(const [w,hh,lab] of SIZES){ const ph=w<=600, mob=ph||/iPad|tablet/.test(lab)
   const r=await p.evaluate(()=>({st:__T.st().state,h:document.getElementById('c').getBoundingClientRect().height,pb:document.querySelector('.pad').getBoundingClientRect().bottom}));
   ok('iPhone X z plochy','Starý iPhone (iOS 15) z plochy: hra jde spustit', e.length===0&&r.st==='play', e.join('|')+' '+r.st);
   ok('iPhone X z plochy','Starý iPhone z plochy: hra vyplní celou výšku', r.h>400&&r.pb>812-120&&r.pb<=812, JSON.stringify(r)); await c.close(); }
+// neškodná hláška "Script error." (iOS) se hráči neukazuje
+{ const c=await b.newContext(); const p=await c.newPage(); await p.goto('file://'+tmp); await p.waitForTimeout(300);
+  const r=await p.evaluate(()=>{window.onerror('Script error.','',0,0);return !document.getElementById('errBox')});
+  ok('chybové hlášky','Neškodná hláška „Script error.“ se nezobrazí', r); await c.close(); }
 // ikona z plochy musí otevřít hru, ne návod
 for(const g of ['iphone.html','android.html']){ const c=await b.newContext({viewport:{width:390,height:844},isMobile:true}); const p=await c.newPage();
   await p.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true})});

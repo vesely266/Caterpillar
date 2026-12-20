@@ -134,10 +134,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </div>
 </div>
 
-<div id="verTag" style="position:fixed;left:6px;bottom:calc(2px + env(safe-area-inset-bottom,0px));font:10px Arial,sans-serif;color:#ffffff55;z-index:5;pointer-events:none">verze 20.12. 17:20</div>
+<div id="verTag" style="position:fixed;left:6px;bottom:calc(2px + env(safe-area-inset-bottom,0px));font:10px Arial,sans-serif;color:#ffffff55;z-index:5;pointer-events:none">verze 20.12. 17:40</div>
 <script>
 /* chyby ukázat na obrazovce, ať je vidět, proč hra nejede */
-window.onerror=function(m,src,l,c){ try{ var d=document.getElementById('errBox'); if(!d){ d=document.createElement('div'); d.id='errBox'; d.style.cssText='position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:999;background:#e8102e;color:#fff;font:13px/1.35 Arial,sans-serif;padding:10px;border-radius:10px;white-space:pre-wrap'; document.body.appendChild(d); } d.textContent='Chyba ve hře (pošli prosím foto): '+m+' ['+l+':'+c+'] · '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,80); }catch(e){} };
+window.onerror=function(m,src,l,c){ if(!l||/^Script error\.?$/i.test(String(m).trim())) return true; try{ var d=document.getElementById('errBox'); if(!d){ d=document.createElement('div'); d.id='errBox'; d.style.cssText='position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:999;background:#e8102e;color:#fff;font:13px/1.35 Arial,sans-serif;padding:10px;border-radius:10px;white-space:pre-wrap'; document.body.appendChild(d); d.onclick=function(){d.remove()}; } clearTimeout(window.__errT); window.__errT=setTimeout(function(){ d.remove(); },8000); d.textContent='Chyba ve hře (pošli prosím foto): '+m+' ['+l+':'+c+'] · '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,80); }catch(e){} };
 </script>
 <script>
 /* starší iPhony (iOS < 16) neumí roundRect */
