@@ -1,6 +1,6 @@
 # Kontrola Caterpillar (?)
 
-✅ Všech 407 kontrol prošlo na 14 velikostech
+✅ Všech 408 kontrol prošlo na 14 velikostech
 
 | Kontrola | Výsledek |
 |---|---|
@@ -9,6 +9,7 @@
 | Ubírání článků klesá kolo od kola | ✅ 1×|
 | Zvuky úvodu, kola a konce jsou ve hře | ✅ 1×|
 | Texty bez barevného posunutého (glitch) stínu | ✅ 1×|
+| Ikony z Magnificu (šnek, jablko, zlaté, malina, ostružiny, borůvky, brusinky) se používají, s náhradou | ✅ 1×|
 | Ozdoby na článcích hadů zapnuté | ✅ 1×|
 | Ikony bez koleček (bílých/černých podkladů) | ✅ 1×|
 | Hra se vejde na displej (úvod) | ✅ 14×|
